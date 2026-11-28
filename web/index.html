@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DockCast</title>
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2311161d'/%3E%3Crect x='11' y='14' width='42' height='28' rx='5' fill='none' stroke='%2334d6b0' stroke-width='4'/%3E%3Cpath d='M23 51h18' stroke='%2334d6b0' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M28 22l11 6-11 6z' fill='%23e9edf2'/%3E%3C/svg%3E">
+<!--HOST_ICON-->
+<style>
+:root{
+  --bg:#0a0c0f;
+  --panel:rgba(18,22,28,.9);
+  --panel-solid:#12161c;
+  --raise:#1a2029;
+  --line:rgba(255,255,255,.08);
+  --line-strong:rgba(255,255,255,.16);
+  --text:#e9edf2;
+  --muted:#8b95a4;
+  --faint:#5d6674;
+  --accent:#34d6b0;
+  --accent-ink:#06261e;
+  --warn:#ffb547;
+  --danger:#ff5d5d;
+  --radius:14px;
+  --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+}
+html:lang(zh-Hant){
+  --font:"Segoe UI Variable Text","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif;
+  --display:"Segoe UI Variable Display","Segoe UI","Microsoft JhengHei UI","Microsoft JhengHei","PingFang TC","Noto Sans CJK TC","Noto Sans TC",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--text);font:14px/1.5 var(--font);
+  overflow:hidden;-webkit-font-smoothing:antialiased;user-select:none;
+}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.hidden{display:none!important}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- stage ---------- */
+#stage{position:fixed;inset:0;background:#000;display:none}
+body.is-live #stage{display:block}
+#video{width:100%;height:100%;object-fit:contain;display:block;background:#000}
+body[data-scale="fill"] #video{object-fit:cover}
+body[data-scale="stretch"] #video{object-fit:fill}
+body.idle,body.idle *{cursor:none!important}
+
+/* ---------- welcome ---------- */
+#welcome{
+  position:fixed;inset:0;display:grid;place-items:center;padding:72px 24px 32px;overflow:auto;
+  background:
+    radial-gradient(900px 500px at 50% -10%,rgba(52,214,176,.10),transparent 70%),
+    radial-gradient(700px 400px at 100% 110%,rgba(90,120,255,.07),transparent 70%),
+    var(--bg);
+}
+body.is-live #welcome{display:none}
+.card{width:min(680px,100%);text-align:center}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600}
+h1{font:600 34px/1.2 var(--display);margin:10px 0 10px;letter-spacing:-.01em}
+.lede{color:var(--muted);font-size:15px;margin:0 auto 28px;max-width:560px}
+
+.chain{
+  display:flex;align-items:center;justify-content:center;gap:0;margin:0 auto 30px;
+  padding:22px 18px;border:1px solid var(--line);border-radius:var(--radius);background:rgba(255,255,255,.02);
+}
+.node{display:flex;flex-direction:column;align-items:center;gap:8px;width:150px}
+.node .glyph{width:64px;height:64px;border-radius:16px;background:var(--raise);border:1px solid var(--line);display:grid;place-items:center;color:var(--text)}
+.node .glyph svg{width:38px;height:38px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.node b{font-weight:600;font-size:13px}
+.node span{font-size:12px;color:var(--muted);margin-top:-6px}
+.link{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:4px;margin-top:-30px}
+.link i{display:block;width:100%;height:2px;background:linear-gradient(90deg,var(--line-strong),var(--accent),var(--line-strong));border-radius:2px;position:relative}
+.link i::after{content:"";position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--accent);border-right:0}
+.link em{font-style:normal;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:600}
+
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:10px;
+  border:1px solid var(--line-strong);background:var(--raise);font-weight:600;transition:background .15s,border-color .15s,transform .05s;
+}
+.btn:hover{background:#222a35}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--accent);border-color:transparent;color:var(--accent-ink);padding:0 24px}
+.btn.primary:hover{background:#4be3be}
+.btn[disabled]{opacity:.6;cursor:progress}
+.btn.small{height:34px;padding:0 12px;font-size:13px;border-radius:8px}
+
+#message{margin:18px auto 0;max-width:560px;min-height:22px;color:var(--muted);font-size:13.5px}
+#message.error{
+  color:var(--text);text-align:left;background:rgba(255,93,93,.08);border:1px solid rgba(255,93,93,.28);
+  border-radius:10px;padding:12px 14px;
+}
+#message.error strong{color:#ff8a8a;display:block;margin-bottom:2px}
+.linkish{color:var(--accent);background:none;border:0;padding:0;text-decoration:underline;font-weight:600}
+.foot{margin-top:26px;color:var(--faint);font-size:12.5px}
+.foot kbd{font:600 11px var(--font);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:4px;padding:1px 5px;color:var(--muted)}
+
+.spinner{width:16px;height:16px;border-radius:50%;border:2px solid rgba(6,38,30,.3);border-top-color:var(--accent-ink);animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- top bar ---------- */
+#topbar{
+  position:fixed;top:0;left:0;right:0;height:52px;display:flex;align-items:center;gap:10px;padding:0 14px 0 16px;z-index:20;
+  transition:opacity .25s;
+}
+body.is-live #topbar{background:linear-gradient(rgba(0,0,0,.65),transparent)}
+body.idle #topbar,body.idle #controls{opacity:0;pointer-events:none}
+.brand{display:flex;align-items:center;gap:9px;font:600 15px var(--display);letter-spacing:.01em}
+.brand svg{width:24px;height:24px}
+.ver{font:600 11px var(--font);color:var(--muted);border:1px solid var(--line-strong);border-radius:99px;padding:1px 7px;letter-spacing:0}
+.chips{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px 0 11px;border-radius:99px;border:1px solid var(--line-strong);background:rgba(255,255,255,.03);color:var(--muted);font-weight:600;font-size:13px;transition:background .15s,color .15s}
+.chip svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.chip:hover{color:var(--text);background:rgba(255,255,255,.07)}
+.chip.on{color:var(--accent-ink);background:var(--accent);border-color:transparent}
+#guide [data-chips]{justify-content:flex-start;margin-bottom:16px}
+.tabs button.mine::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-left:7px;vertical-align:2px}
+.notes{list-style:none;margin:0;padding:0}
+.notes>li{padding:11px 0;border-top:1px solid var(--line)}
+.notes>li:first-child{border-top:0;padding-top:0}
+.notes>li>b{display:block;margin-bottom:2px}
+.notes>li>p{margin:0;color:var(--muted)}
+.whatsnew div{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+.whatsnew b{color:var(--text);margin-right:6px;font-variant-numeric:tabular-nums}
+.about{font-size:13px;margin-bottom:10px}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;height:26px;padding:0 10px;border-radius:99px;
+  background:rgba(255,255,255,.06);border:1px solid var(--line);font-size:12px;color:var(--muted);white-space:nowrap
+}
+.pill .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+body.is-live .pill .dot{background:var(--accent);box-shadow:0 0 0 3px rgba(52,214,176,.18)}
+body.is-lost .pill .dot{background:var(--warn);box-shadow:0 0 0 3px rgba(255,181,71,.18)}
+.spacer{flex:1}
+.iconbtn{
+  width:38px;height:38px;border-radius:10px;border:1px solid transparent;background:transparent;display:grid;place-items:center;color:var(--text);
+  transition:background .15s,border-color .15s;position:relative
+}
+.iconbtn:hover{background:rgba(255,255,255,.08)}
+.iconbtn.on{color:var(--accent)}
+.iconbtn[disabled]{opacity:.35;cursor:not-allowed}
+.iconbtn.text{width:auto;padding:0 11px;font-weight:600;font-size:13px;border-color:var(--line)}
+
+/* ---------- control bar ---------- */
+#controls{
+  position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20;display:none;align-items:center;gap:2px;
+  padding:6px;border-radius:16px;background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(14px);
+  box-shadow:0 12px 40px rgba(0,0,0,.45);transition:opacity .25s
+}
+body.is-live #controls{display:flex}
+#controls .sep{width:1px;height:24px;background:var(--line);margin:0 6px}
+.vol{display:flex;align-items:center;gap:4px;padding-right:8px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:96px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--accent) var(--p,100%),rgba(255,255,255,.18) var(--p,100%));outline-offset:6px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#fff;border:0;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:#fff;border:0}
+#recBtn.rec{color:var(--danger)}
+.tip{
+  position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  background:#000;color:#fff;font-size:12px;padding:5px 8px;border-radius:6px;opacity:0;transition:opacity .12s;border:1px solid var(--line)
+}
+.tip kbd{font:600 11px var(--font);opacity:.65;margin-left:6px}
+.iconbtn:hover .tip{opacity:1}
+#topbar .tip{bottom:auto;top:calc(100% + 8px)}
+#topbar .spacer ~ .iconbtn:last-child .tip{left:auto;right:0;transform:none}
+
+/* ---------- overlays ---------- */
+#recbadge{
+  position:fixed;top:64px;left:16px;z-index:21;display:none;align-items:center;gap:8px;height:30px;padding:0 12px;border-radius:99px;
+  background:rgba(0,0,0,.65);border:1px solid rgba(255,93,93,.4);font:600 12.5px var(--font);font-variant-numeric:tabular-nums
+}
+#recbadge i{width:9px;height:9px;border-radius:50%;background:var(--danger);animation:blink 1.2s steps(1) infinite}
+@keyframes blink{50%{opacity:.2}}
+body.recording #recbadge{display:flex}
+#stats{
+  position:fixed;top:64px;right:16px;z-index:21;min-width:230px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.7);
+  border:1px solid var(--line);font:12px/1.6 ui-monospace,"Cascadia Mono",Consolas,var(--font),monospace;color:#cfd6df;pointer-events:none
+}
+#stats div{display:flex;justify-content:space-between;gap:16px}
+#stats span:first-child{color:var(--muted)}
+#stats span:last-child{max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hint{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:15;text-align:center;max-width:440px;padding:22px 24px;
+  border-radius:var(--radius);background:rgba(10,12,15,.82);border:1px solid var(--line);backdrop-filter:blur(8px)
+}
+#hint h3{margin:0 0 6px;font:600 17px var(--display)}
+#hint p{margin:0 0 14px;color:var(--muted)}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:40;transition:opacity .35s}
+#flash.go{opacity:.35;transition:none}
+
+#toast{
+  position:fixed;left:50%;bottom:92px;transform:translate(-50%,12px);z-index:50;display:flex;align-items:center;gap:12px;
+  max-width:min(560px,calc(100% - 32px));padding:10px 12px 10px 14px;border-radius:12px;background:#000;border:1px solid var(--line-strong);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s
+}
+body:not(.is-live) #toast{bottom:28px}
+#toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast .msg{flex:1}
+#toast button{background:none;border:0;color:var(--accent);font-weight:600;padding:4px 6px;border-radius:6px}
+#toast button:hover{background:rgba(52,214,176,.1)}
+
+/* ---------- drawer ---------- */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:29;opacity:0;pointer-events:none;transition:opacity .2s}
+body.panel-open #scrim{opacity:1;pointer-events:auto}
+#settings{
+  position:fixed;top:0;right:0;bottom:0;width:min(380px,100%);z-index:30;background:var(--panel-solid);border-left:1px solid var(--line);
+  transform:translateX(102%);transition:transform .22s ease;display:flex;flex-direction:column;user-select:text
+}
+#settings.open{transform:none}
+.dhead{display:flex;align-items:center;justify-content:space-between;padding:16px 14px 12px 20px;border-bottom:1px solid var(--line)}
+.dhead h2{margin:0;font:600 16px var(--display)}
+.dbody{padding:18px 20px 28px;overflow:auto;flex:1}
+.field{margin-bottom:18px}
+.field>label,.field>.lbl{display:flex;align-items:center;justify-content:space-between;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase;margin-bottom:7px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+select{
+  width:100%;height:38px;padding:0 32px 0 11px;border-radius:9px;border:1px solid var(--line-strong);background:var(--raise);
+  -webkit-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b95a4' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 11px center;text-overflow:ellipsis
+}
+select:disabled{opacity:.55}
+option{background:#12161c}
+.note{font-size:12.5px;color:var(--muted);margin-top:6px}
+.note.warn{color:var(--warn)}
+.seg{display:flex;padding:3px;border-radius:10px;background:var(--raise);border:1px solid var(--line-strong)}
+.seg button{flex:1;height:32px;border:0;background:transparent;border-radius:7px;color:var(--muted);font-weight:600;font-size:13px}
+.seg button.on{background:#2a3240;color:var(--text)}
+.switch{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}
+.switch input{width:38px;height:22px;-webkit-appearance:none;appearance:none;border-radius:99px;background:#2a3240;position:relative;cursor:pointer;transition:background .15s;margin:0;flex:none}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(16px)}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:13px;color:var(--muted);margin-top:4px}
+.keys kbd{font:600 11.5px var(--font);border:1px solid var(--line-strong);border-bottom-width:2px;border-radius:5px;padding:1px 7px;color:var(--text);justify-self:start;min-width:24px;text-align:center}
+.section-title{font:600 13px var(--display);margin:24px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
+
+/* ---------- guide modal ---------- */
+#guide{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.98);z-index:31;width:min(880px,calc(100% - 32px));max-height:calc(100% - 48px);
+  background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;opacity:0;pointer-events:none;
+  transition:opacity .18s,transform .18s;box-shadow:0 30px 80px rgba(0,0,0,.6);user-select:text
+}
+#guide.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+.tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{height:42px;padding:0 12px;border:0;background:none;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
+.tabs button.on{color:var(--text);border-color:var(--accent)}
+.gbody{padding:20px 24px 26px;overflow:auto}
+.gbody ol{margin:0;padding:0;list-style:none;counter-reset:s}
+.gbody ol>li{counter-increment:s;position:relative;padding:0 0 16px 40px}
+.gbody ol>li::before{
+  content:counter(s);position:absolute;left:0;top:0;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(52,214,176,.12);color:var(--accent);font-weight:700;font-size:12.5px
+}
+.gbody li b{display:block;margin-bottom:2px;font-weight:600}
+.gbody li p{margin:0;color:var(--muted)}
+.gbody .path{color:var(--text);font-weight:600}
+.callout{margin:4px 0 18px;padding:12px 14px;border-radius:10px;background:rgba(255,181,71,.07);border:1px solid rgba(255,181,71,.25);color:#f1dcc0;font-size:13.5px}
+.callout.ok{background:rgba(52,214,176,.07);border-color:rgba(52,214,176,.25);color:#cdeee3}
+
+.checklist{list-style:none;margin:0;padding:0}
+.checklist>li{position:relative;padding:0 0 15px 36px;cursor:pointer}
+.checklist>li::before{
+  content:"";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:7px;border:1.5px solid var(--accent);background:rgba(52,214,176,.06);
+  transition:background .12s
+}
+.checklist>li.done::before{background:var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2306261e' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E") center/15px no-repeat}
+.checklist>li.done>b{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.checklist>li.opt::before{border-color:var(--line-strong);border-style:dashed}
+.checklist>li.opt.done::before{border-style:solid;border-color:var(--accent)}
+.checklist>li>b{display:block;margin-bottom:2px;font-weight:600}
+.checklist>li>p{margin:0;color:var(--muted)}
+.checklist ul{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+.checklist ul li{margin-bottom:2px}
+.tag{display:inline-block;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line-strong);border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:1px;text-decoration:none}
+.next{margin-top:6px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted)}
+
+.faq{border-top:1px solid var(--line)}
+.faq details{border-bottom:1px solid var(--line);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:12px}
+.faq summary::after{content:"+";color:var(--muted);font-weight:400;font-size:18px;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq p,.faq ul{color:var(--muted);margin:8px 0 0}
+.faq ul{padding-left:18px}
+
+@media (max-width:620px){
+  .chain{transform:scale(.82);margin:-8px auto 20px}
+  h1{font-size:27px}
+  #controls .vol input{display:none}
+}
+</style>
+</head>
+<body data-scale="fit">
+
+<!-- ======= live video ======= -->
+<div id="stage"><video id="video" autoplay playsinline muted disablepictureinpicture></video></div>
+<div id="flash"></div>
+
+<!-- ======= top bar ======= -->
+<header id="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#11161d"/><rect x="11" y="14" width="42" height="28" rx="5" fill="none" stroke="#34d6b0" stroke-width="4"/><path d="M23 51h18" stroke="#34d6b0" stroke-width="4" stroke-linecap="round"/><path d="M28 22l11 6-11 6z" fill="#e9edf2"/></svg>
+    DockCast <span class="ver ver-text"></span>
+  </div>
+  <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Not connected</span></div>
+  <div class="spacer"></div>
+  <button class="iconbtn text" id="langBtn" data-lang-toggle aria-label="Language / 語言">中文<span class="tip">Language / 語言</span></button>
+  <button class="iconbtn" id="guideBtn" data-i18n-aria="a.guide" aria-label="Setup guide"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg><span class="tip" data-i18n="tip.guide">Setup guide</span></button>
+  <button class="iconbtn" id="settingsBtn" data-i18n-aria="a.settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tip" data-i18n="tip.settings">Settings <kbd>D</kbd></span></button>
+</header>
+
+<!-- ======= welcome ======= -->
+<main id="welcome">
+  <div class="card">
+    <div class="eyebrow" data-i18n="w.eyebrow">HDMI capture viewer</div>
+    <h1 data-i18n="w.title">Show any HDMI device on this PC</h1>
+    <p class="lede" data-i18n="w.lede">Switch, Switch 2, Samsung Galaxy phones and tablets, consoles, cameras: connect the device's HDMI output to a USB capture card, plug the card into this PC, then connect. Windows sees the card as a camera, and DockCast shows its picture and sound.</p>
+
+    <div class="chain" aria-label="Switch dock, HDMI, capture card, USB, this PC">
+      <div class="node">
+        <div class="glyph" id="n1Glyph"></div>
+        <b id="n1Label"></b><span id="n1Sub"></span>
+      </div>
+      <div class="link"><em>HDMI</em><i></i></div>
+      <div class="node">
+        <div class="glyph"><svg viewBox="0 0 40 40"><rect x="6" y="12" width="28" height="16" rx="3"/><path d="M11 18h6v4h-6zM26 19v2M30 19v2"/></svg></div>
+        <b data-i18n="w.n2">Capture card</b><span data-i18n="w.n2s">HDMI in</span>
+      </div>
+      <div class="link"><em>USB</em><i></i></div>
+      <div class="node">
+        <div class="glyph"><svg viewBox="0 0 40 40"><rect x="5" y="7" width="30" height="20" rx="2"/><path d="M15 33h10M20 27v6"/></svg></div>
+        <b data-i18n="w.n3">This PC</b><span>DockCast</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="connectBtn"><svg class="i" id="connectIcon" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></svg><span class="spinner hidden" id="connectSpin"></span><span id="connectLabel">Connect</span></button>
+      <button class="btn" id="prepBtn" data-i18n="w.prep">What you need</button>
+      <button class="btn" id="welcomeGuideBtn" data-i18n="w.guide">Setup guide</button>
+    </div>
+    <div id="message" role="status" aria-live="polite"></div>
+    <p class="foot" data-i18n="w.foot">Works with Switch and Switch 2 (docked), Samsung Galaxy phones and tablets that output video, and anything else with HDMI out. Switch Lite has no video output. &nbsp;·&nbsp; <kbd>Enter</kbd> to connect &nbsp;·&nbsp; <span class="ver-text"></span></p>
+  </div>
+</main>
+
+<!-- ======= live overlays ======= -->
+<div id="recbadge"><i></i><span id="recTime">REC 0:00</span></div>
+<div id="stats" class="hidden"></div>
+<div id="hint" class="hidden">
+  <h3 id="hintTitle"></h3>
+  <p id="hintText"></p>
+  <div class="actions"><button class="btn small" id="hintGuide" data-i18n="h.fix">Troubleshoot</button><button class="btn small" id="hintDismiss" data-i18n="h.dismiss">Dismiss</button></div>
+</div>
+
+<!-- ======= control bar ======= -->
+<div id="controls" role="toolbar" aria-label="Viewer controls">
+  <div class="vol">
+    <button class="iconbtn" id="muteBtn" aria-label="Mute"><svg class="i" viewBox="0 0 24 24" id="volIcon"></svg><span class="tip" id="muteTip"></span></button>
+    <input type="range" id="volume" min="0" max="100" value="100" aria-label="Volume">
+  </div>
+  <span class="sep"></span>
+  <button class="iconbtn" id="shotBtn" data-i18n-aria="a.shot" aria-label="Screenshot"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l1.8-2.5h6.4L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><span class="tip" data-i18n="tip.shot">Screenshot <kbd>S</kbd></span></button>
+  <button class="iconbtn" id="recBtn" data-i18n-aria="a.rec" aria-label="Record"><svg class="i" viewBox="0 0 24 24" id="recIcon"><circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/></svg><span class="tip" id="recTip"></span></button>
+  <button class="iconbtn" id="statsBtn" data-i18n-aria="a.stats" aria-label="Stats"><svg class="i" viewBox="0 0 24 24"><path d="M5 19v-7M12 19V5M19 19v-10"/></svg><span class="tip" data-i18n="tip.stats">Stats <kbd>I</kbd></span></button>
+  <span class="sep"></span>
+  <button class="iconbtn" id="fsBtn" data-i18n-aria="a.fs" aria-label="Fullscreen"><svg class="i" viewBox="0 0 24 24" id="fsIcon"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="tip" data-i18n="tip.fs">Fullscreen <kbd>F</kbd></span></button>
+  <button class="iconbtn" id="stopBtn" data-i18n-aria="a.stop" aria-label="Disconnect"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg><span class="tip" data-i18n="tip.stop">Disconnect</span></button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"><span class="msg"></span><button class="act hidden"></button></div>
+
+<!-- ======= settings drawer ======= -->
+<div id="scrim"></div>
+<aside id="settings" aria-label="Settings">
+  <div class="dhead"><h2 data-i18n="s.title">Settings</h2><button class="iconbtn" id="settingsClose" data-i18n-aria="a.close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="dbody">
+    <div class="field">
+      <div class="lbl"><span data-i18n="s.lang">Language</span></div>
+      <div class="seg" id="langSeg"><button data-v="en">English</button><button data-v="zh">繁體中文</button></div>
+    </div>
+    <div class="field">
+      <label for="videoSel"><span data-i18n="s.video">Video source</span> <button class="btn small" id="refreshBtn" style="height:26px;padding:0 8px;font-size:12px;text-transform:none;letter-spacing:0" data-i18n="s.refresh">Refresh</button></label>
+      <select id="videoSel"></select>
+      <div class="note" id="videoNote"></div>
+    </div>
+    <div class="field">
+      <label for="audioSel" data-i18n="s.audio">Audio source</label>
+      <select id="audioSel"></select>
+      <div class="note" id="audioNote"></div>
+    </div>
+    <div class="field">
+      <label for="presetSel" data-i18n="s.quality">Quality</label>
+      <select id="presetSel"></select>
+      <div class="note" data-i18n="s.qualityNote">The card can only deliver what your device sends and what the card supports. 1080p 60 suits most devices.</div>
+    </div>
+    <div class="field">
+      <div class="lbl" data-i18n="s.picture">Picture</div>
+      <div class="seg" id="scaleSeg">
+        <button data-v="fit" data-i18n="s.fit">Fit</button><button data-v="fill" data-i18n="s.fill">Fill</button><button data-v="stretch" data-i18n="s.stretch">Stretch</button>
+      </div>
+    </div>
+    <div class="switch"><span data-i18n="s.stats">Show stats overlay</span><input type="checkbox" id="statsToggle"></div>
+    <div class="switch"><span data-i18n="s.auto">Connect automatically on open</span><input type="checkbox" id="autoToggle"></div>
+    <div class="switch"><span data-i18n="s.wake">Keep screen awake while viewing</span><input type="checkbox" id="wakeToggle"></div>
+
+    <div id="folderBox" class="hidden">
+      <div class="section-title" data-i18n="s.saved">Saved files</div>
+      <div class="row"><button class="btn small" id="openShots" data-i18n="s.shots">Screenshots folder</button><button class="btn small" id="openVideos" data-i18n="s.videos">Recordings folder</button></div>
+      <div class="note" data-i18n="s.folderNote">Screenshots go to Pictures\DockCast and recordings to Videos\DockCast.</div>
+    </div>
+
+    <div class="section-title" data-i18n="s.keys">Keyboard shortcuts</div>
+    <div class="keys" data-i18n="s.keyList">
+      <kbd>F</kbd><span>Fullscreen (or double-click the picture)</span>
+      <kbd>M</kbd><span>Mute / unmute</span>
+      <kbd>↑ ↓</kbd><span>Volume</span>
+      <kbd>S</kbd><span>Screenshot</span>
+      <kbd>R</kbd><span>Start / stop recording</span>
+      <kbd>I</kbd><span>Stats overlay</span>
+      <kbd>D</kbd><span>Settings</span>
+      <kbd>Esc</kbd><span>Close panels / exit fullscreen</span>
+    </div>
+    <div class="note" style="margin-top:18px" data-i18n="s.lagNote">Every capture card adds a little delay. For timing-critical games, use your card's HDMI passthrough to a monitor and treat DockCast as the preview.</div>
+    <div class="section-title" data-i18n="s.about">About</div>
+    <div class="about"><b>DockCast</b> <span class="ver-text"></span> · <span id="aboutKind"></span></div>
+    <div class="lbl note" style="margin:12px 0 6px;font-weight:600" data-i18n="s.newTitle">What's new</div>
+    <div class="whatsnew" data-i18n="s.whatsNew">
+      <div><b>1.2.0</b>Works with any HDMI device: new Samsung Galaxy and Other devices guides, a checklist that adapts to your device, and the version number shown in the app and in the .exe's file details.</div>
+      <div><b>1.1.0</b>Traditional Chinese, and the "Before you start" checklist.</div>
+      <div><b>1.0.0</b>First release.</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ======= setup guide ======= -->
+<section id="guide" role="dialog" aria-modal="true" aria-label="Setup guide">
+  <div class="dhead"><h2 data-i18n="g.title">Setup guide</h2><span class="spacer"></span><button class="iconbtn text" data-lang-toggle aria-label="Language / 語言" style="margin-right:6px">中文</button><button class="iconbtn" id="guideClose" data-i18n-aria="a.close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="tabs" id="guideTabs">
+    <button data-t="prep" class="on" data-i18n="g.tPrep">Before you start</button>
+    <button data-t="ns1" data-i18n="g.tNs1">Switch / OLED</button>
+    <button data-t="ns2" data-i18n="g.tNs2">Switch 2</button>
+    <button data-t="galaxy" data-i18n="g.tGalaxy">Samsung Galaxy</button>
+    <button data-t="other" data-i18n="g.tOther">Other devices</button>
+    <button data-t="fix" data-i18n="g.tFix">Troubleshooting</button>
+  </div>
+  <div class="gbody">
+    <!-- ---------- prep ---------- -->
+    <div data-p="prep">
+      <div class="chips" data-chips role="radiogroup"></div>
+      <div data-i18n="g.prep">
+      <div class="callout ok">Get these ready before you connect anything. You only need to do this once. Tick items off as you go.</div>
+      <ul class="checklist">
+        <li data-dev="ns1 ns2"><b>Your Switch, Switch OLED or Switch 2, with its dock</b><p>Plug the dock's power adapter in: the dock only sends a picture while it has power. Switch Lite can't be used because it has no video output.</p></li>
+        <li data-dev="galaxy"><b>A Galaxy phone or tablet that can output video</b><p>Galaxy S8 and newer S phones, Note 8 to Note 20, Z Fold phones, Z Flip7, and Galaxy Tab S4 and newer can. Most Galaxy A phones, Tab A tablets and the Tab S FE models can't. Not sure? Plug it into a TV: if a picture appears, it works.</p></li>
+        <li data-dev="galaxy"><b>A USB-C to HDMI adapter</b><p>Samsung's own, or any USB-C to HDMI adapter that supports video. One with a USB-C charging port lets the phone charge while you use it.</p></li>
+        <li data-dev="other"><b>Your device, with an HDMI output</b><p>A PlayStation, Xbox, Steam Deck dock, laptop, camera, Raspberry Pi, or an iPhone or iPad with an HDMI adapter: anything you could plug into a TV.</p></li>
+        <li><b>An HDMI cable</b><p>Any standard HDMI cable. The one that came with a Switch is fine.</p></li>
+        <li><b>An HDMI capture card</b><p>This is what lets the PC receive the picture. A PC's own HDMI ports only send a picture out, so plugging a device straight into the PC won't work.</p>
+          <ul>
+            <li>For most devices: any USB card that does 1080p 60. Look for the MS2130 chip or a brand like Elgato, AVerMedia or UGREEN.</li>
+            <li>For 4K or 120 Hz (Switch 2, PS5, Xbox Series X), the card has to say it supports them.</li>
+            <li>Avoid plain "HDMI to USB" cables with no dongle. Some only carry power, not video.</li>
+          </ul></li>
+        <li><b>A Windows 10 or 11 PC with a free USB 3 port</b><p>Blue, or marked "SS". Plug the card straight into the PC, not into a hub.</p></li>
+        <li><b>Microsoft Edge or Google Chrome</b><p>Edge comes with Windows, and the DockCast app (.exe) uses it automatically.</p></li>
+        <li data-dev="ns1 ns2"><b>A controller</b><p>Joy-Con taken off the console, or a Pro Controller. The Switch sits in the dock, so you play with its controller, not the PC's keyboard.</p></li>
+        <li data-dev="galaxy"><b>A way to control it</b><p>You use the phone or tablet's own touchscreen. The PC's mouse and keyboard don't control it, but you can pair a Bluetooth mouse and keyboard with the phone.</p></li>
+        <li data-dev="other"><b>A way to control it</b><p>The device's own controller, keyboard or touchscreen. DockCast only shows the picture; the PC's mouse and keyboard don't control the device.</p></li>
+        <li class="opt"><b>Speakers or headphones on the PC <span class="tag">optional</span></b><p>The sound plays through the PC.</p></li>
+        <li class="opt"><b>A second HDMI cable and a TV or monitor <span class="tag">optional</span></b><p>Only if your card has HDMI OUT (passthrough) and you also want a lag-free screen.</p></li>
+      </ul>
+      <div class="next">All set? Next: <button class="linkish" data-goto-device>the connection steps for your device</button></div>
+      </div>
+    </div>
+
+    <!-- ---------- Switch / OLED ---------- -->
+    <div data-p="ns1" class="hidden" data-i18n="g.ns1">
+      <ol>
+        <li><b>Dock the Switch</b><p>Video only leaves the console in TV mode. Handheld mode sends nothing.</p></li>
+        <li><b>Dock HDMI OUT → capture card HDMI IN</b><p>If your card has HDMI OUT (passthrough), you can also run it to a TV or monitor for a lag-free second screen.</p></li>
+        <li><b>Capture card → a USB 3 port on the PC</b><p>Use a blue or "SS" port. USB 2 cards work, but most are limited to 1080p 30 or 720p 60.</p></li>
+        <li><b>Click Connect and allow camera + microphone</b><p>The card appears to Windows as a camera and a microphone, so that's the permission you're granting. DockCast picks the card automatically and skips webcams and laptop mics.</p></li>
+        <li><b>Use the 1080p 60 preset</b><p>The original Switch outputs up to 1080p. If the picture is wrong, set <span class="path">System Settings → TV Output → TV Resolution</span> to 1080p.</p></li>
+      </ol>
+    </div>
+
+    <!-- ---------- Switch 2 ---------- -->
+    <div data-p="ns2" class="hidden" data-i18n="g.ns2">
+      <div class="callout">Switch 2 can output up to 4K 60, 1440p/1080p at 120 Hz, and HDR. A card that can't take that signal shows a black screen, so match the console's settings to your card.</div>
+      <ol>
+        <li><b>Dock it and use the dock's HDMI</b><p>Connect the capture card to the Switch 2 dock, not to the console's USB-C port. Start with the HDMI cable that came in the box.</p></li>
+        <li><b>Set a manual TV resolution</b><p><span class="path">System Settings → Display → TV Resolution</span>: choose 1080p for a 1080p card, or 1440p/2160p if your card captures those. Manual works more reliably than Automatic with capture cards.</p></li>
+        <li><b>Turn off HDR and 120 Hz unless your card supports them</b><p>In <span class="path">Display</span>, set HDR Output to Off and turn off 120 Hz Output. These are the most common causes of a black or washed-out picture.</p></li>
+        <li><b>Set TV sound to Stereo</b><p><span class="path">System Settings → Audio → TV Sound → Stereo</span>. Surround often doesn't reach capture cards. Don't plug headphones or USB audio into the Switch 2, because that takes the sound away from HDMI.</p></li>
+        <li><b>Pick a matching DockCast preset</b><p>Settings → Quality: 1080p 60 for most cards, 4K 60 or 1440p 120 if your card supports it.</p></li>
+      </ol>
+    </div>
+
+    <!-- ---------- Samsung Galaxy ---------- -->
+    <div data-p="galaxy" class="hidden" data-i18n="g.galaxy">
+      <div class="callout">Works with Galaxy phones and tablets that can send video over USB-C: Galaxy S8 and newer S phones, Note 8 to Note 20, Z Fold phones, Z Flip7, and Galaxy Tab S4 and newer (not the FE tablets). Most Galaxy A phones and Tab A tablets can't.</div>
+      <ol>
+        <li><b>Phone → USB-C to HDMI adapter → capture card HDMI IN</b><p>If the adapter has a USB-C charging port, plug your charger into it so the phone charges while you use it.</p></li>
+        <li><b>Capture card → a USB 3 port on the PC</b><p>Blue, or marked "SS".</p></li>
+        <li><b>Unlock the phone and choose how it shows</b><p><span class="path">Screen mirroring</span> copies your screen exactly. Turn the phone sideways for a full-width picture; upright apps show with black bars on the sides. <span class="path">Samsung DeX</span> shows a desktop layout that fills the window. Since One UI 8, phones usually start in mirroring: tap the DeX icon in the Quick panel to switch.</p></li>
+        <li><b>Click Connect in DockCast</b><p>Allow camera + microphone, and use the 1080p 60 preset.</p></li>
+        <li><b>Control it from the phone</b><p>Use the touchscreen as normal. The PC's mouse and keyboard don't control the phone; pair a Bluetooth mouse or keyboard with the phone if you want them.</p></li>
+      </ol>
+      <div class="callout">Netflix, Disney+, Prime Video and other streaming apps block their video from being captured, so they show black. Games, photos, browsing and most other apps work.</div>
+    </div>
+
+    <!-- ---------- other devices ---------- -->
+    <div data-p="other" class="hidden" data-i18n="g.other">
+      <div class="callout ok">Anything with an HDMI output works the same way: device HDMI OUT → capture card HDMI IN → USB 3 port on the PC → Connect in DockCast.</div>
+      <ul class="notes">
+        <li><b>PlayStation 5</b><p>Turn off HDCP first, or the picture stays black. With the PS5 plugged straight into a TV (not through the capture card), go to <span class="path">Settings → System → HDMI</span> and turn off <span class="path">Enable HDCP</span>. Streaming apps won't play while it's off.</p></li>
+        <li><b>PlayStation 4</b><p><span class="path">Settings → System</span>, then turn off <span class="path">Enable HDCP</span>.</p></li>
+        <li><b>Xbox</b><p>Games work with capture cards as they are. Video apps are blocked from being captured.</p></li>
+        <li><b>Laptops and PCs</b><p>The capture card shows up as a second screen. On Windows, press <span class="path">Windows + P</span> and choose Duplicate or Extend.</p></li>
+        <li><b>Steam Deck</b><p>Use the dock's HDMI port or a USB-C to HDMI adapter.</p></li>
+        <li><b>iPhone and iPad</b><p>Use a USB-C or Lightning to HDMI adapter. Streaming apps show black.</p></li>
+        <li><b>Cameras</b><p>Turn on clean HDMI output in the camera's menu, so focus boxes and settings don't appear in the picture.</p></li>
+      </ul>
+    </div>
+
+    <!-- ---------- troubleshooting ---------- -->
+    <div data-p="fix" class="hidden faq" data-i18n="g.fix">
+      <details open><summary>"No capture card found" / the card isn't in the list</summary>
+        <ul><li>Unplug and replug the card, try another USB port, then click <b>Refresh</b> in Settings.</li><li>PCIe cards and some older Elgato and AVerMedia models need the maker's driver installed first. Most USB cards are plug-and-play.</li><li>Check Windows <b>Settings → Privacy &amp; security → Camera</b> (and Microphone): "Let desktop apps access" must be on.</li></ul></details>
+      <details><summary>Can I skip the capture card and plug my device into the PC's HDMI port?</summary>
+        <p>No. A PC's HDMI ports only send a picture out, and so do the Switch dock and phone adapters, so nothing happens. The exception is the few laptops and all-in-one PCs with a port labelled "HDMI IN". If you just want the device on your monitor, plug it into the monitor's spare HDMI input instead.</p></details>
+      <details><summary>"The capture card is busy"</summary>
+        <p>Only one app can use the card at a time. Close OBS, Discord, Elgato Studio/4K Capture Utility, the Camera app, Teams, or another browser tab using it, then connect again.</p></details>
+      <details><summary>Connected, but the picture is black</summary>
+        <ul><li>Make sure the device is on and awake. For a Switch, check it's docked and press a button on the controller.</li><li>Switch 2: set a manual TV Resolution (1080p), turn HDR Output and 120 Hz Output off, and turn off Match TV Power State and Auto Low-Latency Mode. If that doesn't help, fully power it off (hold power → Turn Off), wait about a minute, dock it with the card connected, then power it on.</li><li>Galaxy phone or tablet: unlock it, and check your model can output video (see the Samsung Galaxy tab).</li><li>PlayStation: turn off HDCP (see Other devices).</li><li>Netflix and other streaming apps always show black. That's copy protection and can't be changed.</li><li>Try a different HDMI cable, and try Quality → "Card default".</li></ul></details>
+      <details><summary>My phone's picture is small, with black bars</summary>
+        <p>In screen mirroring, an upright phone screen is narrow. Turn the phone sideways, or switch to Samsung DeX (Quick panel → DeX) for a picture that fills the window.</p></details>
+      <details><summary>No sound</summary>
+        <ul><li>Settings → Audio source: pick the card's audio input. It's often named after the card, or "Digital Audio Interface" on budget cards.</li><li>Set the Switch's TV sound to Stereo, and unplug headphones from the console.</li><li>Click anywhere in the window once. Browsers sometimes block sound until you interact.</li></ul></details>
+      <details><summary>Choppy picture or only 30 fps</summary>
+        <ul><li>Use a USB 3 port directly on the PC, not a hub.</li><li>Cheap USB 2 cards can only do 1080p at 30 fps. Pick 720p 60 for smoother motion.</li><li>Turn on the stats overlay (<b>I</b>) to see the frame rate you're actually getting.</li></ul></details>
+      <details><summary>I clicked "Block" on the camera permission</summary>
+        <ul><li>Click the camera icon in the address bar (or the site-info icon at the top of the DockCast window) and choose Allow, then reconnect.</li><li>Using the .exe: run <b><span class="exe-name">DockCast.exe</span> --reset</b> once to clear its saved permissions.</li></ul></details>
+      <details><summary>Echo or doubled sound</summary>
+        <p>If you're also using the card's passthrough to a TV, you'll hear the game from both. Mute one of them.</p></details>
+    </div>
+  </div>
+</section>
+
+<script>
+(() => {
+'use strict';
+
+/* ================================================================
+   Translations. English static text lives in the HTML above; these
+   tables hold Traditional Chinese for it plus every runtime string.
+   ================================================================ */
+const ZH_STATIC = {
+  'tip.guide': '安裝指南',
+  'tip.settings': '設定 <kbd>D</kbd>',
+  'tip.shot': '截圖 <kbd>S</kbd>',
+  'tip.stats': '即時數據 <kbd>I</kbd>',
+  'tip.fs': '全螢幕 <kbd>F</kbd>',
+  'tip.stop': '中斷連接',
+  'w.eyebrow': 'HDMI 擷取畫面檢視器',
+  'w.title': '在這部電腦上顯示任何 HDMI 裝置',
+  'w.lede': 'Switch、Switch 2、Samsung Galaxy 手機及平板、遊戲機、相機⋯⋯把裝置的 HDMI 輸出接到 USB 擷取卡，再把擷取卡插進電腦，然後按「連接」。Windows 會把擷取卡當作鏡頭，DockCast 就會顯示它的畫面和聲音。',
+  'w.n2': '擷取卡', 'w.n2s': 'HDMI 輸入',
+  'w.n3': '這部電腦',
+  'w.prep': '需要準備甚麼',
+  'w.guide': '安裝指南',
+  'w.foot': '支援放在底座上的 Switch 及 Switch 2、可輸出影像的 Samsung Galaxy 手機及平板，以及任何有 HDMI 輸出的裝置。Switch Lite 沒有影像輸出。 &nbsp;·&nbsp; 按 <kbd>Enter</kbd> 連接 &nbsp;·&nbsp; <span class="ver-text"></span>',
+  'h.fix': '疑難排解', 'h.dismiss': '關閉',
+  's.title': '設定', 's.lang': '語言 Language', 's.video': '影像來源', 's.refresh': '重新整理', 's.audio': '聲音來源',
+  's.quality': '畫質', 's.qualityNote': '擷取卡只能提供裝置傳來、而且擷取卡支援的畫質。大部分裝置適合用 1080p 60。',
+  's.picture': '畫面', 's.fit': '適合', 's.fill': '填滿', 's.stretch': '拉伸',
+  's.stats': '顯示即時數據', 's.auto': '開啟時自動連接', 's.wake': '觀看時保持螢幕開啟',
+  's.saved': '已儲存的檔案', 's.shots': '截圖資料夾', 's.videos': '錄影資料夾',
+  's.folderNote': '截圖會存到「圖片\\DockCast」，錄影會存到「影片\\DockCast」。',
+  's.keys': '鍵盤快捷鍵',
+  's.keyList': `<kbd>F</kbd><span>全螢幕（或連按兩下畫面）</span>
+      <kbd>M</kbd><span>靜音／取消靜音</span>
+      <kbd>↑ ↓</kbd><span>音量</span>
+      <kbd>S</kbd><span>截圖</span>
+      <kbd>R</kbd><span>開始／停止錄影</span>
+      <kbd>I</kbd><span>即時數據</span>
+      <kbd>D</kbd><span>設定</span>
+      <kbd>Esc</kbd><span>關閉面板／離開全螢幕</span>`,
+  's.about': '關於', 's.newTitle': '更新內容',
+  's.whatsNew': `<div><b>1.2.0</b>支援任何 HDMI 裝置：新增 Samsung Galaxy 及其他裝置指南、會按裝置調整的準備清單，並在應用程式及 .exe 的檔案詳細資料中顯示版本號碼。</div>
+      <div><b>1.1.0</b>新增繁體中文及「開始前準備」清單。</div>
+      <div><b>1.0.0</b>首個版本。</div>`,
+  's.lagNote': '每張擷取卡都會帶來少許延遲。玩講求時機的遊戲時，建議用擷取卡的 HDMI 直通輸出接到螢幕上玩，把 DockCast 當作預覽畫面。',
+  'g.title': '安裝指南',
+  'g.tPrep': '開始前準備', 'g.tNs1': 'Switch／OLED', 'g.tNs2': 'Switch 2', 'g.tGalaxy': 'Samsung Galaxy', 'g.tOther': '其他裝置', 'g.tFix': '疑難排解',
+  'g.prep': `<div class="callout ok">連接任何東西之前，請先準備好以下物品。只需準備一次。每準備好一項就點一下打勾。</div>
+      <ul class="checklist">
+        <li data-dev="ns1 ns2"><b>Switch、Switch OLED 或 Switch 2 主機，連同底座</b><p>接上底座的電源變壓器：底座要有電才會輸出畫面。Switch Lite 不適用，因為它沒有影像輸出。</p></li>
+        <li data-dev="galaxy"><b>可以輸出影像的 Galaxy 手機或平板</b><p>Galaxy S8 或之後的 S 系列、Note 8 至 Note 20、Z Fold 系列、Z Flip7，以及 Galaxy Tab S4 或之後的平板都可以。大部分 Galaxy A 手機、Tab A 平板及 Tab S FE 型號都不行。不確定？接到電視試試：有畫面就代表可以。</p></li>
+        <li data-dev="galaxy"><b>USB-C 轉 HDMI 轉換器</b><p>Samsung 原廠或任何支援影像輸出的 USB-C 轉 HDMI 轉換器。有 USB-C 充電孔的款式可以讓手機一邊用一邊充電。</p></li>
+        <li data-dev="other"><b>有 HDMI 輸出的裝置</b><p>PlayStation、Xbox、Steam Deck 底座、筆電、相機、Raspberry Pi，或接上 HDMI 轉換器的 iPhone／iPad：凡是可以接電視的裝置都可以。</p></li>
+        <li><b>一條 HDMI 線</b><p>任何標準 HDMI 線都可以，Switch 附送的那條也行。</p></li>
+        <li><b>HDMI 擷取卡</b><p>電腦要靠它才能接收畫面。電腦本身的 HDMI 插孔只能輸出畫面，所以把裝置直接接到電腦是行不通的。</p>
+          <ul>
+            <li>大部分裝置：任何支援 1080p 60 的 USB 擷取卡。可找採用 MS2130 晶片的型號，或 Elgato、AVerMedia、綠聯 UGREEN 等品牌。</li>
+            <li>想要 4K 或 120 Hz（Switch 2、PS5、Xbox Series X），擷取卡必須註明支援。</li>
+            <li>避免購買沒有轉換器的「HDMI 轉 USB」線。有些只能供電，不能傳送影像。</li>
+          </ul></li>
+        <li><b>一部有空置 USB 3 插孔的 Windows 10 或 11 電腦</b><p>藍色或標有「SS」的插孔。擷取卡要直接插在電腦上，不要經過 USB Hub。</p></li>
+        <li><b>Microsoft Edge 或 Google Chrome</b><p>Windows 已內建 Edge，DockCast 應用程式（.exe）會自動使用。</p></li>
+        <li data-dev="ns1 ns2"><b>控制器</b><p>從主機拆下的 Joy-Con，或 Pro 控制器。Switch 放在底座上，所以要用 Switch 的控制器來玩，不能用電腦鍵盤。</p></li>
+        <li data-dev="galaxy"><b>操控方式</b><p>直接用手機或平板的觸控螢幕。電腦的滑鼠和鍵盤不能操控它，但你可以把藍牙滑鼠和鍵盤配對到手機上。</p></li>
+        <li data-dev="other"><b>操控方式</b><p>用裝置本身的控制器、鍵盤或觸控螢幕。DockCast 只負責顯示畫面，電腦的滑鼠和鍵盤不能操控裝置。</p></li>
+        <li class="opt"><b>電腦的喇叭或耳機 <span class="tag">可選</span></b><p>聲音會從電腦播放。</p></li>
+        <li class="opt"><b>第二條 HDMI 線及電視或螢幕 <span class="tag">可選</span></b><p>只在擷取卡有 HDMI OUT（直通輸出），而你又想多一個零延遲畫面時才需要。</p></li>
+      </ul>
+      <div class="next">準備好了？下一步：<button class="linkish" data-goto-device>查看你裝置的連接步驟</button></div>`,
+  'g.ns1': `<ol>
+        <li><b>把 Switch 放進底座</b><p>只有 TV 模式才會輸出影像，手提模式不會輸出。</p></li>
+        <li><b>底座 HDMI OUT → 擷取卡 HDMI IN</b><p>如果擷取卡有 HDMI OUT（直通輸出），也可以接到電視或螢幕，作為零延遲的第二個畫面。</p></li>
+        <li><b>擷取卡 → 電腦的 USB 3 插孔</b><p>用藍色或標有「SS」的插孔。USB 2 擷取卡也能用，但大多只限 1080p 30 或 720p 60。</p></li>
+        <li><b>按「連接」，然後允許使用鏡頭及麥克風</b><p>Windows 會把擷取卡視為鏡頭和麥克風，所以要允許這個權限。DockCast 會自動選擇擷取卡，並略過網路攝影機和筆電的麥克風。</p></li>
+        <li><b>使用 1080p 60 畫質</b><p>初代 Switch 最高輸出 1080p。如果畫面不正確，把 <span class="path">System Settings（設定）→ TV Output（電視輸出）→ TV Resolution（電視解析度）</span>設為 1080p。</p></li>
+      </ol>`,
+  'g.ns2': `<div class="callout">Switch 2 最高可輸出 4K 60、1440p／1080p 120 Hz 及 HDR。擷取卡接收不了這種訊號時，畫面就會全黑，所以要按擷取卡的規格調整主機設定。</div>
+      <ol>
+        <li><b>放進底座並使用底座的 HDMI</b><p>擷取卡要接到 Switch 2 的底座，而不是主機的 USB-C 插孔。先用包裝內附的 HDMI 線。</p></li>
+        <li><b>手動設定電視解析度</b><p><span class="path">System Settings（設定）→ Display（顯示）→ TV Resolution（電視解析度）</span>：1080p 擷取卡選 1080p；擷取卡支援的話可選 1440p／2160p。用擷取卡時，手動設定比「自動」更穩定。</p></li>
+        <li><b>擷取卡不支援的話，關閉 HDR 及 120 Hz</b><p>在 <span class="path">Display（顯示）</span>中把 HDR Output（HDR 輸出）設為 Off（關閉），並關閉 120 Hz Output（120 Hz 輸出）。這是畫面全黑或顏色變淡最常見的原因。</p></li>
+        <li><b>把電視聲音設為立體聲</b><p><span class="path">System Settings（設定）→ Audio（音訊）→ TV Sound（電視聲音）→ Stereo（立體聲）</span>。環繞聲通常傳不到擷取卡。不要在 Switch 2 插耳機或 USB 音訊裝置，否則聲音不會經 HDMI 輸出。</p></li>
+        <li><b>選擇相應的 DockCast 畫質</b><p>設定 → 畫質：大部分擷取卡用 1080p 60；擷取卡支援的話可用 4K 60 或 1440p 120。</p></li>
+      </ol>`,
+  'g.galaxy': `<div class="callout">適用於可經 USB-C 輸出影像的 Galaxy 手機及平板：Galaxy S8 或之後的 S 系列、Note 8 至 Note 20、Z Fold 系列、Z Flip7，以及 Galaxy Tab S4 或之後的平板（FE 型號除外）。大部分 Galaxy A 手機及 Tab A 平板都不支援。</div>
+      <ol>
+        <li><b>手機 → USB-C 轉 HDMI 轉換器 → 擷取卡 HDMI IN</b><p>如果轉換器有 USB-C 充電孔，把充電器接上去，手機就可以一邊用一邊充電。</p></li>
+        <li><b>擷取卡 → 電腦的 USB 3 插孔</b><p>藍色或標有「SS」的插孔。</p></li>
+        <li><b>解鎖手機，選擇顯示方式</b><p><span class="path">螢幕鏡像（Screen mirroring）</span>會原樣複製手機畫面。把手機打橫可以得到全寬畫面；直向的 App 兩側會有黑邊。<span class="path">Samsung DeX</span> 會以桌面版面填滿整個視窗。由 One UI 8 開始，手機通常會先以鏡像模式啟動：在快速面板點 DeX 圖示即可切換。</p></li>
+        <li><b>在 DockCast 按「連接」</b><p>允許使用鏡頭及麥克風，並使用 1080p 60 畫質。</p></li>
+        <li><b>用手機操控</b><p>照常使用觸控螢幕。電腦的滑鼠和鍵盤不能操控手機；如有需要，可以把藍牙滑鼠或鍵盤配對到手機上。</p></li>
+      </ol>
+      <div class="callout">Netflix、Disney+、Prime Video 等串流 App 會阻止畫面被擷取，所以會顯示全黑。遊戲、相片、上網及大部分其他 App 都可以正常顯示。</div>`,
+  'g.other': `<div class="callout ok">任何有 HDMI 輸出的裝置都用同一個方法：裝置 HDMI OUT → 擷取卡 HDMI IN → 電腦的 USB 3 插孔 → 在 DockCast 按「連接」。</div>
+      <ul class="notes">
+        <li><b>PlayStation 5</b><p>要先關閉 HDCP，否則畫面會一直全黑。先把 PS5 直接接到電視（不要經過擷取卡），到 <span class="path">設定 → 系統 → HDMI</span>，關閉<span class="path">啟用 HDCP</span>。關閉期間，串流 App 不能播放。</p></li>
+        <li><b>PlayStation 4</b><p><span class="path">設定 → 系統</span>，然後關閉<span class="path">啟用 HDCP</span>。</p></li>
+        <li><b>Xbox</b><p>遊戲可以直接用擷取卡擷取，影片 App 則會被阻止。</p></li>
+        <li><b>筆電及電腦</b><p>擷取卡會被當作第二個螢幕。在 Windows 按 <span class="path">Windows + P</span>，選擇「同步顯示」或「延伸」。</p></li>
+        <li><b>Steam Deck</b><p>用底座的 HDMI 插孔，或 USB-C 轉 HDMI 轉換器。</p></li>
+        <li><b>iPhone 及 iPad</b><p>用 USB-C 或 Lightning 轉 HDMI 轉換器。串流 App 會顯示全黑。</p></li>
+        <li><b>相機</b><p>在相機選單開啟乾淨 HDMI 輸出（Clean HDMI），畫面上就不會出現對焦框和設定資訊。</p></li>
+      </ul>`,
+  'g.fix': `<details open><summary>「找不到擷取卡」／清單上沒有擷取卡</summary>
+        <ul><li>拔出再插回擷取卡，換一個 USB 插孔，然後在「設定」中按<b>重新整理</b>。</li><li>PCIe 擷取卡及部分舊款 Elgato、AVerMedia 型號需要先安裝原廠驅動程式。大部分 USB 擷取卡都是隨插即用。</li><li>檢查 Windows <b>設定 → 隱私權與安全性 → 相機</b>（及麥克風）：「讓桌面應用程式存取」必須開啟。</li></ul></details>
+      <details><summary>可以不用擷取卡，直接把裝置接到電腦的 HDMI 插孔嗎？</summary>
+        <p>不可以。電腦的 HDMI 插孔只能輸出畫面，Switch 底座和手機轉換器也一樣，所以接上後不會有任何反應。只有少數設有「HDMI IN」插孔的筆電或一體機例外。如果只想在螢幕上顯示裝置，可以把它直接接到螢幕空置的 HDMI 輸入。</p></details>
+      <details><summary>「擷取卡正在使用中」</summary>
+        <p>擷取卡同一時間只能給一個程式使用。關閉 OBS、Discord、Elgato Studio／4K Capture Utility、相機 App、Teams 或其他正在使用它的瀏覽器分頁，然後重新連接。</p></details>
+      <details><summary>已連接，但畫面全黑</summary>
+        <ul><li>確定裝置已開啟並已喚醒。如果是 Switch，檢查它已放進底座，並按一下控制器的按鈕。</li><li>Switch 2：手動設定電視解析度（1080p），關閉 HDR Output 及 120 Hz Output，並關閉 Match TV Power State（配合電視電源狀態）和 Auto Low-Latency Mode（自動低延遲模式）。如果仍然不行，把它完全關機（長按電源鍵 → Turn Off），等大約一分鐘，接好擷取卡後放進底座，再開機。</li><li>Galaxy 手機或平板：先解鎖，並確認你的型號可以輸出影像（見「Samsung Galaxy」分頁）。</li><li>PlayStation：關閉 HDCP（見「其他裝置」分頁）。</li><li>Netflix 等串流 App 一定會顯示全黑。這是版權保護，無法更改。</li><li>換一條 HDMI 線，並試試「畫質 → 擷取卡預設」。</li></ul></details>
+      <details><summary>手機畫面很小，兩旁有黑邊</summary>
+        <p>在螢幕鏡像模式下，直向的手機畫面比較窄。把手機打橫，或切換到 Samsung DeX（快速面板 → DeX），畫面就會填滿視窗。</p></details>
+      <details><summary>沒有聲音</summary>
+        <ul><li>設定 → 聲音來源：選擇擷取卡的聲音輸入。名稱通常是擷取卡的型號，平價擷取卡則多數叫「Digital Audio Interface」。</li><li>把 Switch 的電視聲音設為立體聲，並拔走主機上的耳機。</li><li>在視窗內點一下。瀏覽器有時要你操作過才會播放聲音。</li></ul></details>
+      <details><summary>畫面不流暢或只有 30 fps</summary>
+        <ul><li>直接插在電腦的 USB 3 插孔，不要經過 Hub。</li><li>平價 USB 2 擷取卡最多只有 1080p 30 fps。選 720p 60 會更流暢。</li><li>開啟即時數據（<b>I</b> 鍵）查看實際的影格率。</li></ul></details>
+      <details><summary>我按了「封鎖」鏡頭權限</summary>
+        <ul><li>點網址列的鏡頭圖示（或 DockCast 視窗頂部的網站資訊圖示），選擇「允許」，然後重新連接。</li><li>使用 .exe：執行一次 <b><span class="exe-name">DockCast.exe</span> --reset</b>，清除已儲存的權限。</li></ul></details>
+      <details><summary>有回音或聲音重疊</summary>
+        <p>如果同時用擷取卡的直通輸出接到電視，兩邊都會有遊戲聲音。把其中一邊靜音即可。</p></details>`,
+};
+
+const MSG = {
+  en: {
+    'a.guide': 'Setup guide', 'a.settings': 'Settings', 'a.shot': 'Screenshot', 'a.rec': 'Record', 'a.stats': 'Stats',
+    'a.fs': 'Fullscreen', 'a.stop': 'Disconnect', 'a.close': 'Close', 'a.mute': 'Mute', 'a.volume': 'Volume',
+    connect: 'Connect', connecting: 'Connecting…',
+    notConnected: 'Not connected', live: 'Live · {w}×{h} · {fps} fps', waitingPic: 'Live · waiting for picture…',
+    lostWaiting: 'Capture card disconnected, waiting…',
+    mute: 'Mute', unmute: 'Unmute', record: 'Record', stopRecord: 'Stop recording',
+    'err.unsupported.t': 'This browser can\'t open capture devices', 'err.unsupported.d': 'Open DockCast in Microsoft Edge or Google Chrome.',
+    'err.denied.t': 'Camera / microphone access was blocked', 'err.denied.d': 'Your capture card counts as a camera. Click the camera icon in the address bar (or the site-info icon at the top of the window), choose <b>Allow</b>, then click Connect again. Using the .exe? Run <b><span class="exe-name"></span> --reset</b> once.',
+    'err.novideo.t': 'No capture card found', 'err.novideo.d': 'Check the card is plugged into this PC (a USB 3 port is best), then try again. PCIe cards need the maker\'s driver. <button class="linkish" data-open-guide="fix">Troubleshooting</button> · <button class="linkish" data-open-guide="prep">What you need</button>',
+    'err.onlywebcam.t': 'Only a webcam was found', 'err.onlywebcam.d': 'DockCast couldn\'t find a capture card. Plug it in and click Connect again. If your card is listed under an unusual name, pick it in <b>Settings → Video source</b>. <button class="linkish" data-open-guide="prep">What you need</button>',
+    'err.busy.t': 'The capture card is busy', 'err.busy.d': 'Another app is using it. Close OBS, Discord, Elgato or AVerMedia software, the Camera app or another browser tab, then try again.',
+    'err.failed.t': 'Couldn\'t start the capture card', 'err.failed.d': 'Unplug it, plug it back in and try again.',
+    clickForSound: 'Click anywhere to turn on sound', micBlocked: 'Microphone permission was blocked, so there\'s no sound.',
+    audioFail: 'Couldn\'t open the capture card\'s audio.', settings: 'Settings', reconnected: 'Capture card reconnected',
+    muted: 'Muted', soundOn: 'Sound on', show: 'Show',
+    shotHost: 'Screenshot saved to {dir}', shotDl: 'Screenshot saved to your Downloads folder',
+    recUnsupported: 'Recording isn\'t supported in this browser.', recMemory: 'Recording. It downloads when you stop (best for short clips).',
+    recording: 'Recording…', recHost: 'Saved {len} recording to {dir}', recFile: 'Saved {len} recording', recDl: 'Saved {len} recording to Downloads',
+    recFail: 'The recording couldn\'t be saved.', found: 'Found {v} video and {a} audio devices',
+    blackTitle: 'The picture is black', blackText: 'The card is connected but isn\'t getting a picture. Check the device is on and awake: a Switch must be docked, and a phone or tablet unlocked. Streaming apps like Netflix always show black.',
+    lostTitle: 'Capture card disconnected', lostText: 'Plug it back in and DockCast will reconnect automatically.',
+    autoVideo: 'Automatic (find the capture card)', camN: 'Camera {n}', autoAudio: 'Automatic (match the capture card)', noAudio: 'No audio', micN: 'Microphone {n}',
+    inUse: 'In use: {name}', looksWebcam: ' (looks like a webcam)', micWarn: '. This looks like a microphone, so you may hear feedback.',
+    soundOff: 'Sound is off.', noCardAudio: 'No capture-card audio was found. Pick it from the list if you know its name.',
+    'p.1080p60': '1080p · 60 fps (recommended)', 'p.1080p120': '1080p · 120 fps', 'p.1440p60': '1440p · 60 fps',
+    'p.1440p120': '1440p · 120 fps', 'p.2160p60': '4K · 60 fps', 'p.2160p30': '4K · 30 fps', 'p.720p60': '720p · 60 fps (USB 2 cards)', 'p.native': 'Card default',
+    'st.picture': 'Picture', 'st.measured': 'Measured', 'st.mode': 'Card mode', 'st.dropped': 'Dropped', 'st.video': 'Video', 'st.audio': 'Audio',
+    'st.afmt': 'Audio fmt', 'st.lat': 'Output lat.', off: 'off',
+    'd.ns1': 'Switch / OLED', 'd.ns2': 'Switch 2', 'd.galaxy': 'Samsung Galaxy', 'd.other': 'Other HDMI device',
+    'n1': 'Your device', 'n1s': 'HDMI out',
+    aboutHost: 'Windows app (.exe)', aboutHtml: 'HTML version',
+  },
+  zh: {
+    'a.guide': '安裝指南', 'a.settings': '設定', 'a.shot': '截圖', 'a.rec': '錄影', 'a.stats': '即時數據',
+    'a.fs': '全螢幕', 'a.stop': '中斷連接', 'a.close': '關閉', 'a.mute': '靜音', 'a.volume': '音量',
+    connect: '連接', connecting: '連接中…',
+    notConnected: '未連接', live: '已連接 · {w}×{h} · {fps} fps', waitingPic: '已連接 · 等待畫面…',
+    lostWaiting: '擷取卡已中斷，等待重新連接…',
+    mute: '靜音', unmute: '取消靜音', record: '錄影', stopRecord: '停止錄影',
+    'err.unsupported.t': '這個瀏覽器無法開啟擷取裝置', 'err.unsupported.d': '請用 Microsoft Edge 或 Google Chrome 開啟 DockCast。',
+    'err.denied.t': '鏡頭／麥克風權限被封鎖', 'err.denied.d': '擷取卡會被當作鏡頭。點網址列的鏡頭圖示（或視窗頂部的網站資訊圖示），選擇<b>允許</b>，然後再按「連接」。使用 .exe？執行一次 <b><span class="exe-name"></span> --reset</b>。',
+    'err.novideo.t': '找不到擷取卡', 'err.novideo.d': '請確認擷取卡已插在這部電腦上（最好用 USB 3 插孔），然後再試一次。PCIe 擷取卡需要安裝原廠驅動程式。<button class="linkish" data-open-guide="fix">疑難排解</button> · <button class="linkish" data-open-guide="prep">需要準備甚麼</button>',
+    'err.onlywebcam.t': '只找到網路攝影機', 'err.onlywebcam.d': 'DockCast 找不到擷取卡。請插上擷取卡，再按「連接」。如果擷取卡的名稱比較特別，請在<b>設定 → 影像來源</b>中選擇。<button class="linkish" data-open-guide="prep">需要準備甚麼</button>',
+    'err.busy.t': '擷取卡正在使用中', 'err.busy.d': '另一個程式正在使用它。關閉 OBS、Discord、Elgato 或 AVerMedia 軟體、相機 App 或其他瀏覽器分頁，然後再試一次。',
+    'err.failed.t': '無法啟動擷取卡', 'err.failed.d': '請拔出再插回擷取卡，然後再試一次。',
+    clickForSound: '點一下視窗任何位置以開啟聲音', micBlocked: '麥克風權限被封鎖，所以沒有聲音。',
+    audioFail: '無法開啟擷取卡的聲音。', settings: '設定', reconnected: '擷取卡已重新連接',
+    muted: '已靜音', soundOn: '已開啟聲音', show: '顯示',
+    shotHost: '截圖已儲存到 {dir}', shotDl: '截圖已儲存到「下載」資料夾',
+    recUnsupported: '這個瀏覽器不支援錄影。', recMemory: '錄影中。停止後會下載檔案（適合短片段）。',
+    recording: '錄影中…', recHost: '已把 {len} 的錄影儲存到 {dir}', recFile: '已儲存 {len} 的錄影', recDl: '已把 {len} 的錄影儲存到「下載」',
+    recFail: '無法儲存錄影。', found: '找到 {v} 個影像裝置及 {a} 個聲音裝置',
+    blackTitle: '畫面全黑', blackText: '擷取卡已連接，但收不到畫面。請檢查裝置已開啟並已喚醒：Switch 要放進底座，手機或平板要解鎖。Netflix 等串流 App 一定會顯示全黑。',
+    lostTitle: '擷取卡已中斷連接', lostText: '把它插回去，DockCast 會自動重新連接。',
+    autoVideo: '自動（尋找擷取卡）', camN: '鏡頭 {n}', autoAudio: '自動（配合擷取卡）', noAudio: '不要聲音', micN: '麥克風 {n}',
+    inUse: '使用中：{name}', looksWebcam: '（看似網路攝影機）', micWarn: '。這看似是麥克風，可能會出現回授雜音。',
+    soundOff: '聲音已關閉。', noCardAudio: '找不到擷取卡的聲音。如果你知道它的名稱，可以從清單中選擇。',
+    'p.1080p60': '1080p · 60 fps（建議）', 'p.1080p120': '1080p · 120 fps', 'p.1440p60': '1440p · 60 fps',
+    'p.1440p120': '1440p · 120 fps', 'p.2160p60': '4K · 60 fps', 'p.2160p30': '4K · 30 fps', 'p.720p60': '720p · 60 fps（USB 2 擷取卡）', 'p.native': '擷取卡預設',
+    'st.picture': '畫面', 'st.measured': '實測', 'st.mode': '擷取卡模式', 'st.dropped': '掉格', 'st.video': '影像', 'st.audio': '聲音',
+    'st.afmt': '聲音格式', 'st.lat': '輸出延遲', off: '關閉',
+    'd.ns1': 'Switch／OLED', 'd.ns2': 'Switch 2', 'd.galaxy': 'Samsung Galaxy', 'd.other': '其他 HDMI 裝置',
+    'n1': '你的裝置', 'n1s': 'HDMI 輸出',
+    aboutHost: 'Windows 應用程式（.exe）', aboutHtml: 'HTML 版本',
+  },
+};
+
+/* ---------------- version ---------------- */
+const APP_VERSION = '1.2.0';
+const EXE_NAME = `DockCast-${APP_VERSION}.exe`;
+document.title = `DockCast ${APP_VERSION}`;
+
+/* ---------------- helpers ---------------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('dockcast.' + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('dockcast.' + k, JSON.stringify(v)); } catch {} }
+};
+const pad = n => String(n).padStart(2, '0');
+const stamp = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}-${pad(d.getMinutes())}-${pad(d.getSeconds())}`;
+const fmtTime = s => { s = Math.floor(s); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return (h ? h + ':' + pad(m) : m) + ':' + pad(s % 60); };
+const cleanLabel = l => (l || '').replace(/\s*\([0-9a-f]{4}:[0-9a-f]{4}\)\s*$/i, '').trim();
+
+let LANG = store.get('lang', /^zh/i.test(navigator.language || '') ? 'zh' : 'en');
+const t = (k, p) => {
+  let s = (MSG[LANG] && MSG[LANG][k]) ?? MSG.en[k] ?? k;
+  if (p) s = s.replace(/\{(\w+)\}/g, (_, n) => p[n] ?? '');
+  return s;
+};
+const EN_STATIC = {};
+
+class AppError extends Error { constructor(code) { super(code); this.code = code; } }
+
+/* ---------------- device heuristics ---------------- */
+const CAPTURE_RE = /capture|elgato|cam ?link|hd60|4k ?(x|s|pro|60)|avermedia|live ?gamer|live ?streamer|\bgc\d{3}|ripsaw|genki|shadowcast|ugreen|mirabox|evga|xr1|nzxt|signal ?hd|hdmi|usb ?video|usb3 ?video|video ?capture|\buvc\b|magewell|acasis|hagibis|guermok|j5create|startech|macrosilicon|ms21\d\d|ezcap|inogeni|epiphan|blackmagic|decklink|game ?dock/i;
+const WEBCAM_RE = /webcam|facecam|integrated|facetime|\bfront\b|\brear\b|\bir\b|infrared|virtual|\bobs\b|droidcam|iriun|epoccam|\bcamo\b|logi|brio|kiyo|c9\d\d|broadcast|snap camera|xsplit|manycam|surface camera|lifecam|truevision|widevision|easycamera|chicony|azurewave|sonix|bison/i;
+const CAPTURE_VIDS = /\((0fd9|07ca|534d|345f|2935|1edb):[0-9a-f]{4}\)/i;  // Elgato, AVerMedia, MacroSilicon (x2), Magewell, Blackmagic
+const AUDIO_CAPTURE_RE = /digital audio interface|usb digital audio|capture|elgato|cam ?link|hd60|4k ?(x|s|pro)|avermedia|live ?gamer|genki|shadowcast|ugreen|mirabox|evga|hdmi|magewell|ezcap|ms21\d\d|macrosilicon|\bgc\d{3}/i;
+const MIC_RE = /microphone array|mic array|headset|headphone|webcam|facecam|realtek|smart sound|intel|airpods|bluetooth|hands-?free|stereo mix|virtual|voicemeeter|cable output|broadcast|krisp|steam streaming|yeti|blue snowball|shure|rode|hyperx|wave:|focusrite|scarlett/i;
+const STOP = new Set(['usb','video','audio','device','digital','interface','microphone','input','line','the','and','default','communications','for','with','camera','in']);
+const tokens = l => new Set(cleanLabel(l).toLowerCase().split(/[^a-z0-9+]+/).filter(x => x.length >= 3 && !STOP.has(x)));
+
+function scoreVideo(d) {
+  const l = d.label || ''; let s = 0;
+  if (CAPTURE_RE.test(l)) s += 10;
+  if (CAPTURE_VIDS.test(l)) s += 8;
+  if (WEBCAM_RE.test(l)) s -= 25;
+  return s;
+}
+function scoreAudio(a, v) {
+  if (a.deviceId === 'default' || a.deviceId === 'communications') return -100;
+  const l = a.label || ''; let s = 0;
+  if (v && a.groupId && v.groupId && a.groupId === v.groupId) s += 20;
+  if (AUDIO_CAPTURE_RE.test(l)) s += 10;
+  if (MIC_RE.test(l)) s -= 12;
+  if (v) { const vt = tokens(v.label); for (const x of tokens(l)) if (vt.has(x)) s += 4; }
+  return s;
+}
+
+/* ---------------- presets ---------------- */
+const PRESETS = [
+  ['1080p60', 1920, 1080, 60],
+  ['1080p120', 1920, 1080, 120],
+  ['1440p60', 2560, 1440, 60],
+  ['1440p120', 2560, 1440, 120],
+  ['2160p60', 3840, 2160, 60],
+  ['2160p30', 3840, 2160, 30],
+  ['720p60', 1280, 720, 60],
+  ['native', 0, 0, 0],
+];
+const presetById = id => PRESETS.find(p => p[0] === id) || PRESETS[0];
+
+/* ---------------- state ---------------- */
+const S = {
+  host: null,
+  video: null, audio: null,
+  vDev: null, aDev: null,
+  devices: { video: [], audio: [] },
+  ctx: null, src: null, gain: null,
+  live: false, connecting: false, want: false, lost: false,
+  prefVideo: store.get('video', 'auto'),
+  prefAudio: store.get('audio', 'auto'),
+  preset: store.get('preset', '1080p60'),
+  scale: store.get('scale', 'fit'),
+  volume: store.get('volume', 1),
+  muted: store.get('muted', false),
+  stats: store.get('stats', false),
+  auto: store.get('autoConnect', true),
+  wake: store.get('wake', true),
+  wakeLock: null,
+  fps: 0, frames: 0, lastFpsT: performance.now(),
+  rec: null,
+  blackCount: 0, hintDismissed: false, hint: null,
+  status: ['notConnected'], errCode: null,
+  device: store.get('device', 'ns1'),
+};
+
+/* ---------------- devices you can connect ---------------- */
+const DEVICES = ['ns1', 'ns2', 'galaxy', 'other'];
+if (!DEVICES.includes(S.device)) S.device = 'ns1';
+const ICON_DOCK = '<path d="M8 33h24l-2-15H10z"/><rect x="11" y="7" width="18" height="17" rx="2"/><path d="M17 29h6"/>';
+const ICON_GALAXY = '<rect x="4" y="8" width="21" height="27" rx="3"/><rect x="27" y="14" width="10" height="21" rx="2.5"/><path d="M12 31h5"/>';
+const ICON_HDMI = '<rect x="4" y="9" width="32" height="22" rx="3"/><path d="M12 17h16l-2.5 5h-11z"/>';
+const DEV_ICON = { ns1: ICON_DOCK, ns2: ICON_DOCK, galaxy: ICON_GALAXY, other: ICON_HDMI };
+const svg40 = inner => `<svg viewBox="0 0 40 40" aria-hidden="true">${inner}</svg>`;
+
+function renderDevice() {
+  $$('[data-chips]').forEach(box => {
+    box.innerHTML = DEVICES.map(d => `<button type="button" class="chip${d === S.device ? ' on' : ''}" data-device="${d}" role="radio" aria-checked="${d === S.device}">${svg40(DEV_ICON[d])}<span>${t('d.' + d)}</span></button>`).join('');
+  });
+  $('#n1Glyph').innerHTML = svg40(ICON_HDMI);
+  $('#n1Label').textContent = t('n1');
+  $('#n1Sub').textContent = t('n1s');
+  $$('#guide .checklist > li').forEach(li => {
+    const d = li.dataset.dev;
+    li.classList.toggle('hidden', !!d && !d.split(' ').includes(S.device));
+  });
+  $$('#guideTabs button').forEach(b => b.classList.toggle('mine', b.dataset.t === S.device));
+  renderHint();
+}
+function setDevice(d) { if (!DEVICES.includes(d) || d === S.device) return; S.device = d; store.set('device', d); renderDevice(); }
+
+function renderVersion() {
+  $$('.ver-text').forEach(e => e.textContent = 'v' + APP_VERSION);
+  $$('.exe-name').forEach(e => e.textContent = EXE_NAME);
+  const k = $('#aboutKind');
+  if (k) k.textContent = S.host ? t('aboutHost') + (S.host.version && S.host.version !== APP_VERSION ? ` · exe ${S.host.version}` : '') : t('aboutHtml');
+}
+
+const video = $('#video');
+const body = document.body;
+
+/* ---------------- language ---------------- */
+function applyLang() {
+  document.documentElement.lang = LANG === 'zh' ? 'zh-Hant' : 'en';
+  $$('[data-i18n]').forEach(el => {
+    const k = el.dataset.i18n;
+    const v = LANG === 'zh' ? (ZH_STATIC[k] ?? EN_STATIC[k]) : EN_STATIC[k];
+    if (v != null && el.innerHTML !== v) el.innerHTML = v;
+  });
+  $$('[data-i18n-aria]').forEach(el => el.setAttribute('aria-label', t(el.dataset.i18nAria)));
+  $('#muteBtn').setAttribute('aria-label', t('a.mute')); $('#volume').setAttribute('aria-label', t('a.volume'));
+  $$('[data-lang-toggle]').forEach(b => b.firstChild.textContent = LANG === 'zh' ? 'EN' : '中文');
+  $$('#langSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === LANG));
+  if (!S.connecting) $('#connectLabel').textContent = t('connect');
+  const pSel = $('#presetSel'); pSel.innerHTML = ''; PRESETS.forEach(([id]) => pSel.add(new Option(t('p.' + id), id))); pSel.value = presetById(S.preset)[0];
+  if (S.rec) pSel.disabled = true;
+  renderStatus(); renderMessage(); renderHint(); updateTips(); fillSelectors(); updateStatus();
+  // keep the guide on the tab that was open, and any ticked checklist items
+  selectTab(S.tab || 'prep'); restoreChecks(); renderDevice(); renderVersion();
+}
+function setLang(l) { if (l === LANG) return; LANG = l; store.set('lang', l); applyLang(); }
+
+/* ---------------- toast & messages ---------------- */
+let toastTimer;
+function toast(msg, { action, onAction, ms = 3800 } = {}) {
+  const el = $('#toast'); $('.msg', el).textContent = msg;
+  const b = $('.act', el);
+  if (action) { b.textContent = action; b.classList.remove('hidden'); b.onclick = () => { el.classList.remove('show'); onAction && onAction(); }; }
+  else b.classList.add('hidden');
+  el.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+function renderMessage() {
+  const m = $('#message');
+  if (!S.errCode) { m.innerHTML = ''; m.className = ''; return; }
+  m.innerHTML = `<strong>${t('err.' + S.errCode + '.t')}</strong>${t('err.' + S.errCode + '.d')}`; m.className = 'error';
+  renderVersion();
+}
+function clearMessage() { S.errCode = null; renderMessage(); }
+function setStatus(key, params) { S.status = [key, params]; renderStatus(); }
+function renderStatus() { const [k, p] = S.status; $('#statusText').textContent = k === 'err' ? t('err.' + p + '.t') : t(k, p); }
+
+function showError(e) {
+  console.error(e);
+  let code = e instanceof AppError ? e.code : null;
+  if (!code) {
+    if (e && (e.name === 'NotAllowedError' || e.name === 'SecurityError')) code = 'denied';
+    else if (e && (e.name === 'NotReadableError' || e.name === 'AbortError' || e.name === 'TrackStartError')) code = 'busy';
+    else if (e && e.name === 'NotFoundError') code = 'novideo';
+    else code = 'failed';
+  }
+  S.errCode = code; renderMessage(); setStatus('err', code);
+}
+
+/* ---------------- host (DockCast.exe) bridge ---------------- */
+async function detectHost() {
+  if (!/^https?:$/.test(location.protocol)) return null;
+  const token = new URLSearchParams(location.search).get('t');
+  if (!token) return null;
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 1500);
+    const r = await fetch('/api/ping', { cache: 'no-store', signal: ctl.signal }); clearTimeout(to);
+    const j = await r.json();
+    if (j && j.app === 'dockcast') return { token, version: j.version };
+  } catch {}
+  return null;
+}
+async function api(path, opts = {}) {
+  const headers = Object.assign({ 'X-DockCast-Token': S.host.token }, opts.headers || {});
+  const r = await fetch(path, Object.assign({}, opts, { headers, cache: 'no-store' }));
+  if (!r.ok) throw new Error(`${path} → ${r.status} ${await r.text().catch(() => '')}`);
+  const ct = r.headers.get('content-type') || '';
+  return ct.includes('json') ? r.json() : r.text();
+}
+function startHeartbeat() {
+  const beat = () => api('/api/alive', { method: 'POST' }).catch(() => {});
+  beat(); setInterval(beat, 5000);
+  addEventListener('pagehide', () => { try { navigator.sendBeacon('/api/bye?t=' + encodeURIComponent(S.host.token)); } catch {} });
+}
+
+/* ---------------- devices ---------------- */
+async function enumerate() {
+  const list = await navigator.mediaDevices.enumerateDevices();
+  S.devices.video = list.filter(d => d.kind === 'videoinput');
+  S.devices.audio = list.filter(d => d.kind === 'audioinput');
+  return list;
+}
+const haveLabels = () => S.devices.video.some(d => d.label);
+
+async function unlockLabels() {
+  await enumerate();
+  if (haveLabels()) return;
+  let s = null;
+  try { s = await navigator.mediaDevices.getUserMedia({ video: true, audio: true }); }
+  catch (e) {
+    if (e.name === 'NotReadableError' || e.name === 'AbortError') { await enumerate(); if (haveLabels()) return; }
+    if (e.name === 'NotAllowedError' || e.name === 'NotFoundError' || e.name === 'OverconstrainedError') {
+      s = await navigator.mediaDevices.getUserMedia({ video: true });
+    } else throw e;
+  }
+  s && s.getTracks().forEach(x => x.stop());
+  await enumerate();
+}
+
+function chooseVideo() {
+  const vs = S.devices.video;
+  if (!vs.length) return null;
+  if (S.prefVideo !== 'auto') {
+    const m = vs.find(d => d.label === S.prefVideo) || vs.find(d => cleanLabel(d.label) === cleanLabel(S.prefVideo));
+    if (m) return m;
+  }
+  return vs.map(d => [scoreVideo(d), d]).sort((a, b) => b[0] - a[0])[0][1];
+}
+function chooseAudio(v) {
+  const as = S.devices.audio;
+  if (S.prefAudio === 'none' || !as.length) return null;
+  if (S.prefAudio !== 'auto') {
+    const m = as.find(d => d.label === S.prefAudio);
+    if (m) return m;
+  }
+  const ranked = as.map(a => [scoreAudio(a, v), a]).sort((a, b) => b[0] - a[0]);
+  // Never auto-pick an ordinary microphone: it would feed back through the speakers.
+  return ranked.length && ranked[0][0] >= 8 ? ranked[0][1] : null;
+}
+
+function fillSelectors() {
+  const vSel = $('#videoSel'), aSel = $('#audioSel');
+  const v = S.vDev;
+  vSel.innerHTML = '';
+  vSel.add(new Option(t('autoVideo'), 'auto'));
+  S.devices.video.forEach((d, i) => vSel.add(new Option(cleanLabel(d.label) || t('camN', { n: i + 1 }), d.label || d.deviceId)));
+  vSel.value = S.prefVideo !== 'auto' && [...vSel.options].some(o => o.value === S.prefVideo) ? S.prefVideo : 'auto';
+
+  aSel.innerHTML = '';
+  aSel.add(new Option(t('autoAudio'), 'auto'));
+  aSel.add(new Option(t('noAudio'), 'none'));
+  S.devices.audio.filter(d => d.deviceId !== 'default' && d.deviceId !== 'communications')
+    .forEach((d, i) => aSel.add(new Option(cleanLabel(d.label) || t('micN', { n: i + 1 }), d.label || d.deviceId)));
+  aSel.value = [...aSel.options].some(o => o.value === S.prefAudio) ? S.prefAudio : 'auto';
+  if (S.rec) vSel.disabled = aSel.disabled = true;
+
+  const vWarn = v && scoreVideo(v) < 0;
+  $('#videoNote').textContent = v ? t('inUse', { name: cleanLabel(v.label) || '–' }) + (vWarn ? t('looksWebcam') : '') : '';
+  $('#videoNote').className = 'note' + (vWarn ? ' warn' : '');
+  const a = S.aDev;
+  let an = '', warn = false;
+  if (S.live) {
+    if (a) { an = t('inUse', { name: cleanLabel(a.label) }); if (MIC_RE.test(a.label)) { an += t('micWarn'); warn = true; } }
+    else if (S.prefAudio === 'none') an = t('soundOff');
+    else { an = t('noCardAudio'); warn = true; }
+  }
+  $('#audioNote').textContent = an; $('#audioNote').className = 'note' + (warn ? ' warn' : '');
+}
+
+/* ---------------- streams ---------------- */
+function stopStream(s) { s && s.getTracks().forEach(x => { x.onended = null; x.stop(); }); }
+
+async function openVideo(dev) {
+  const [, w, h, fps] = presetById(S.preset);
+  const c = { deviceId: { exact: dev.deviceId } };
+  if (w) Object.assign(c, { width: { ideal: w }, height: { ideal: h }, frameRate: { ideal: fps }, resizeMode: 'none' });
+  try { return await navigator.mediaDevices.getUserMedia({ video: c }); }
+  catch (e) {
+    if (e.name === 'OverconstrainedError' && w) return navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: dev.deviceId } } });
+    throw e;
+  }
+}
+async function openAudio(dev) {
+  return navigator.mediaDevices.getUserMedia({ audio: {
+    deviceId: { exact: dev.deviceId },
+    echoCancellation: false, noiseSuppression: false, autoGainControl: false,
+    channelCount: { ideal: 2 }, sampleRate: { ideal: 48000 }, latency: { ideal: 0.01 },
+  }});
+}
+
+function ensureAudioContext() {
+  if (!S.ctx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    S.ctx = new AC({ latencyHint: 'interactive' });
+    S.gain = S.ctx.createGain();
+    S.gain.connect(S.ctx.destination);
+    applyVolume();
+  }
+  if (S.ctx.state === 'suspended') S.ctx.resume().catch(() => {});
+  return S.ctx;
+}
+function attachAudio(stream) {
+  if (S.src) { try { S.src.disconnect(); } catch {} S.src = null; }
+  if (!stream) return;
+  const ctx = ensureAudioContext(); if (!ctx) return;
+  S.src = ctx.createMediaStreamSource(stream);
+  S.src.connect(S.gain);
+  if (ctx.state === 'suspended') {
+    toast(t('clickForSound'), { ms: 6000 });
+    const resume = () => { ctx.resume(); removeEventListener('pointerdown', resume, true); removeEventListener('keydown', resume, true); };
+    addEventListener('pointerdown', resume, true); addEventListener('keydown', resume, true);
+  }
+}
+
+async function startVideo(dev) {
+  stopStream(S.video); S.video = null; video.srcObject = null;
+  await sleep(60); // let Windows release the device before reopening it
+  const s = await openVideo(dev);
+  S.video = s; S.vDev = dev;
+  s.getVideoTracks()[0].onended = onLost;
+  video.srcObject = s;
+  await video.play().catch(() => {});
+}
+async function startAudio(dev) {
+  stopStream(S.audio); S.audio = null; S.aDev = null; attachAudio(null);
+  if (!dev) return;
+  try {
+    const s = await openAudio(dev);
+    S.audio = s; S.aDev = dev;
+    attachAudio(s);
+  } catch (e) {
+    console.warn('audio', e);
+    toast(e.name === 'NotAllowedError' ? t('micBlocked') : t('audioFail'), { action: t('settings'), onAction: openSettings });
+  }
+}
+
+/* ---------------- connect / disconnect ---------------- */
+function setConnecting(on) {
+  S.connecting = on;
+  $('#connectBtn').disabled = on;
+  $('#connectIcon').classList.toggle('hidden', on); $('#connectSpin').classList.toggle('hidden', !on);
+  $('#connectLabel').textContent = t(on ? 'connecting' : 'connect');
+}
+async function connect({ auto = false } = {}) {
+  if (S.connecting) return;
+  S.want = true; setConnecting(true);
+  clearMessage(); setStatus('connecting');
+  if (!auto) ensureAudioContext();
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new AppError('unsupported');
+    await unlockLabels();
+    const v = chooseVideo();
+    if (!v) throw new AppError('novideo');
+    if (S.prefVideo === 'auto' && scoreVideo(v) < 0) throw new AppError('onlywebcam');
+    await startVideo(v);
+    await startAudio(chooseAudio(v));
+    goLive();
+  } catch (e) {
+    S.want = false;
+    stopStream(S.video); S.video = null;
+    if (!auto) showError(e); else setStatus('notConnected');
+    await enumerate().catch(() => {}); fillSelectors();
+  } finally {
+    setConnecting(false);
+  }
+}
+
+function goLive() {
+  S.live = true; S.lost = false; S.blackCount = 0; S.hintDismissed = false;
+  body.classList.add('is-live'); body.classList.remove('is-lost');
+  fillSelectors(); updateStatus(); requestWake(); kickIdle();
+  hideHint();
+}
+async function disconnect() {
+  S.want = false; S.live = false; S.lost = false;
+  if (S.rec) await stopRecording();
+  stopStream(S.video); stopStream(S.audio); S.video = S.audio = null;
+  attachAudio(null); video.srcObject = null;
+  body.classList.remove('is-live', 'is-lost', 'idle');
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  releaseWake(); hideHint(); closePanels();
+  setStatus('notConnected'); clearMessage();
+}
+
+/* lost signal → wait for the card to come back */
+let reconnectTimer = null;
+function onLost() {
+  if (!S.want) return;
+  S.lost = true; body.classList.add('is-lost');
+  if (S.rec) stopRecording();
+  setStatus('lostWaiting');
+  showHint('lost');
+  scheduleReconnect();
+}
+function scheduleReconnect() {
+  clearTimeout(reconnectTimer);
+  reconnectTimer = setTimeout(tryReconnect, 1500);
+}
+async function tryReconnect() {
+  if (!S.want || !S.lost || S.connecting) return;
+  try {
+    await enumerate();
+    const prev = S.vDev && S.vDev.label;
+    const v = S.devices.video.find(d => d.label === prev) || (S.prefVideo === 'auto' ? chooseVideo() : null);
+    if (v && scoreVideo(v) >= 0) {
+      await startVideo(v);
+      await startAudio(chooseAudio(v));
+      goLive(); toast(t('reconnected'));
+      return;
+    }
+  } catch (e) { console.warn('reconnect', e); }
+  scheduleReconnect();
+}
+navigator.mediaDevices && navigator.mediaDevices.addEventListener && navigator.mediaDevices.addEventListener('devicechange', async () => {
+  if (S.lost) { scheduleReconnect(); return; }
+  if (!S.live) return;
+  await enumerate().catch(() => {}); fillSelectors();
+});
+
+async function restartVideo() {
+  if (!S.live) return;
+  try {
+    await enumerate();
+    const v = chooseVideo(); if (!v) throw new AppError('novideo');
+    await startVideo(v);
+    if (S.prefAudio === 'auto') await startAudio(chooseAudio(v));
+    fillSelectors(); updateStatus();
+  } catch (e) {
+    showError(e); toast($('#statusText').textContent);
+  }
+}
+
+/* ---------------- status & stats ---------------- */
+function measure() {
+  const rvfc = 'requestVideoFrameCallback' in HTMLVideoElement.prototype;
+  const tick = () => { S.frames++; video.requestVideoFrameCallback(tick); };
+  if (rvfc) video.requestVideoFrameCallback(tick);
+  setInterval(() => {
+    const now = performance.now();
+    if (rvfc) S.fps = S.frames * 1000 / (now - S.lastFpsT);
+    else { const tr = S.video && S.video.getVideoTracks()[0]; S.fps = tr ? (tr.getSettings().frameRate || 0) : 0; }
+    S.frames = 0; S.lastFpsT = now;
+    if (S.live) { updateStatus(); checkBlack(); }
+    if (S.rec) $('#recTime').textContent = 'REC ' + fmtTime((Date.now() - S.rec.t0) / 1000);
+  }, 1000);
+}
+function updateStatus() {
+  if (!S.live) return;
+  const w = video.videoWidth, h = video.videoHeight;
+  if (w) setStatus('live', { w, h, fps: Math.round(S.fps) }); else setStatus('waitingPic');
+  const st = $('#stats');
+  st.classList.toggle('hidden', !S.stats);
+  $('#statsBtn').classList.toggle('on', S.stats);
+  if (!S.stats) return;
+  const tr = S.video && S.video.getVideoTracks()[0];
+  const set = tr ? tr.getSettings() : {};
+  const q = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality() : null;
+  const at = S.audio && S.audio.getAudioTracks()[0];
+  const aset = at ? at.getSettings() : null;
+  const rows = [
+    ['st.picture', w ? `${w}×${h}` : '–'],
+    ['st.measured', `${S.fps.toFixed(1)} fps`],
+    ['st.mode', set.width ? `${set.width}×${set.height} @ ${Math.round(set.frameRate || 0)}` : '–'],
+    ['st.dropped', q ? String(q.droppedVideoFrames) : '–'],
+    ['st.video', cleanLabel(S.vDev && S.vDev.label) || '–'],
+    ['st.audio', S.aDev ? cleanLabel(S.aDev.label) : t('off')],
+    ['st.afmt', aset ? `${aset.sampleRate || '?'} Hz · ${aset.channelCount || '?'} ch` : '–'],
+    ['st.lat', S.ctx ? `${Math.round(((S.ctx.outputLatency || 0) + (S.ctx.baseLatency || 0)) * 1000)} ms` : '–'],
+  ];
+  st.innerHTML = rows.map(([k, v]) => `<div><span>${t(k)}</span><span>${String(v).replace(/</g, '&lt;')}</span></div>`).join('');
+}
+
+/* black-picture detector */
+const probe = document.createElement('canvas'); probe.width = 32; probe.height = 18;
+const pctx = probe.getContext('2d', { willReadFrequently: true });
+function checkBlack() {
+  if (!video.videoWidth || S.lost) return;
+  try {
+    pctx.drawImage(video, 0, 0, 32, 18);
+    const d = pctx.getImageData(0, 0, 32, 18).data; let sum = 0;
+    for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+    const avg = sum / (d.length / 4) / 3;
+    if (avg < 4) S.blackCount++; else { S.blackCount = 0; if (!S.lost) hideHint(); }
+    if (S.blackCount === 4 && !S.hintDismissed) showHint('black');
+  } catch {}
+}
+function showHint(kind) { S.hint = kind; renderHint(); }
+function hideHint() { S.hint = null; renderHint(); }
+function renderHint() {
+  const h = $('#hint');
+  if (!S.hint) { h.classList.add('hidden'); return; }
+  $('#hintTitle').textContent = t(S.hint + 'Title'); $('#hintText').textContent = t(S.hint + 'Text');
+  $('#hintDismiss').classList.toggle('hidden', S.hint !== 'black');
+  h.classList.remove('hidden');
+}
+
+/* ---------------- volume ---------------- */
+function applyVolume() {
+  const v = S.muted ? 0 : S.volume;
+  if (S.gain && S.ctx) S.gain.gain.setTargetAtTime(v, S.ctx.currentTime, 0.015);
+  const r = $('#volume'); r.value = Math.round(S.volume * 100); r.style.setProperty('--p', (S.muted ? 0 : S.volume * 100) + '%');
+  $('#volIcon').innerHTML = S.muted || S.volume === 0
+    ? '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/>'
+    : '<path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path d="M15.5 9a4 4 0 0 1 0 6"/>' + (S.volume > .5 ? '<path d="M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '');
+  updateTips();
+}
+function updateTips() {
+  $('#muteTip').innerHTML = t(S.muted ? 'unmute' : 'mute') + ' <kbd>M</kbd>';
+  $('#recTip').innerHTML = t(S.rec ? 'stopRecord' : 'record') + ' <kbd>R</kbd>';
+}
+function setVolume(v) { S.volume = Math.min(1, Math.max(0, v)); if (S.volume > 0) S.muted = false; store.set('volume', S.volume); store.set('muted', S.muted); ensureAudioContext(); applyVolume(); }
+function toggleMute() { S.muted = !S.muted; store.set('muted', S.muted); ensureAudioContext(); applyVolume(); toast(t(S.muted ? 'muted' : 'soundOn'), { ms: 1200 }); }
+
+/* ---------------- screenshot ---------------- */
+function download(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+async function screenshot() {
+  if (!S.live || !video.videoWidth) return;
+  const c = document.createElement('canvas'); c.width = video.videoWidth; c.height = video.videoHeight;
+  c.getContext('2d').drawImage(video, 0, 0);
+  const f = $('#flash'); f.classList.add('go'); requestAnimationFrame(() => requestAnimationFrame(() => f.classList.remove('go')));
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  const name = `DockCast ${stamp()}.png`;
+  if (S.host) {
+    try { const r = await api('/api/save?name=' + encodeURIComponent(name), { method: 'POST', body: blob }); toast(t('shotHost', { dir: r.dir }), { action: t('show'), onAction: () => api('/api/open?what=shots', { method: 'POST' }) }); return; }
+    catch (e) { console.warn(e); }
+  }
+  download(blob, name); toast(t('shotDl'));
+}
+
+/* ---------------- recording ---------------- */
+function pickMime(hasAudio) {
+  const list = hasAudio
+    ? ['video/mp4;codecs=avc1.640034,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/webm;codecs=h264,opus', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm']
+    : ['video/mp4;codecs=avc1.640034', 'video/mp4;codecs=avc1', 'video/webm;codecs=h264', 'video/webm;codecs=vp9', 'video/webm'];
+  return list.find(m => window.MediaRecorder && MediaRecorder.isTypeSupported(m)) || '';
+}
+function setRecControls(on) {
+  body.classList.toggle('recording', on); $('#recBtn').classList.toggle('rec', on);
+  $('#recIcon').innerHTML = on ? '<rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none"/>' : '<circle cx="12" cy="12" r="6" fill="currentColor" stroke="none"/>';
+  $('#presetSel').disabled = $('#videoSel').disabled = $('#audioSel').disabled = on;
+  updateTips();
+}
+async function startRecording() {
+  if (!S.live || S.rec || !window.MediaRecorder) return;
+  const vt = S.video.getVideoTracks()[0]; if (!vt) return;
+  const tracks = [vt]; const at = S.audio && S.audio.getAudioTracks()[0]; if (at) tracks.push(at);
+  const stream = new MediaStream(tracks);
+  const mime = pickMime(!!at);
+  const ext = mime.startsWith('video/mp4') ? 'mp4' : 'webm';
+  const w = video.videoWidth || 1920, h = video.videoHeight || 1080, fps = Math.max(30, Math.round(S.fps) || 60);
+  const vbps = Math.round(Math.min(60e6, Math.max(6e6, w * h * fps * 0.11)));
+  const name = `DockCast ${stamp()}.${ext}`;
+  const rec = { t0: Date.now(), name, ext, chunks: [], queue: Promise.resolve(), sink: 'memory' };
+
+  if (S.host) {
+    try { const r = await api('/api/rec/start?name=' + encodeURIComponent(name), { method: 'POST' }); rec.sink = 'host'; rec.id = r.id; } catch (e) { console.warn(e); }
+  } else if (window.showSaveFilePicker) {
+    try {
+      const handle = await showSaveFilePicker({ suggestedName: name, types: [{ description: 'Video', accept: { [ext === 'mp4' ? 'video/mp4' : 'video/webm']: ['.' + ext] } }] });
+      rec.writable = await handle.createWritable(); rec.sink = 'file';
+    } catch (e) { if (e.name === 'AbortError') return; console.warn(e); }
+  }
+
+  let mr;
+  try { mr = new MediaRecorder(stream, { mimeType: mime || undefined, videoBitsPerSecond: vbps, audioBitsPerSecond: 192000 }); }
+  catch (e) { toast(t('recUnsupported')); return; }
+  rec.mr = mr;
+  mr.ondataavailable = ev => {
+    if (!ev.data || !ev.data.size) return;
+    const data = ev.data;
+    rec.queue = rec.queue.then(() => {
+      if (rec.sink === 'host') return api('/api/rec/chunk?id=' + rec.id, { method: 'POST', body: data });
+      if (rec.sink === 'file') return rec.writable.write(data);
+      rec.chunks.push(data);
+    }).catch(e => { console.error('rec write', e); });
+  };
+  rec.stopped = new Promise(r => mr.onstop = r);
+  mr.start(1000);
+  S.rec = rec;
+  $('#recTime').textContent = 'REC 0:00';
+  setRecControls(true);
+  toast(rec.sink === 'memory' ? t('recMemory') : t('recording'), { ms: 2500 });
+}
+async function stopRecording() {
+  const rec = S.rec; if (!rec) return;
+  S.rec = null;
+  setRecControls(false);
+  try { if (rec.mr.state !== 'inactive') rec.mr.stop(); } catch {}
+  await rec.stopped; await rec.queue;
+  const len = fmtTime((Date.now() - rec.t0) / 1000);
+  try {
+    if (rec.sink === 'host') { const r = await api('/api/rec/stop?id=' + rec.id, { method: 'POST' }); toast(t('recHost', { len, dir: r.dir }), { action: t('show'), onAction: () => api('/api/open?what=videos', { method: 'POST' }), ms: 6000 }); }
+    else if (rec.sink === 'file') { await rec.writable.close(); toast(t('recFile', { len })); }
+    else { download(new Blob(rec.chunks, { type: rec.mr.mimeType || 'video/webm' }), rec.name); toast(t('recDl', { len })); }
+  } catch (e) { console.error(e); toast(t('recFail')); }
+}
+const toggleRecording = () => S.rec ? stopRecording() : startRecording();
+addEventListener('beforeunload', e => { if (S.rec) { e.preventDefault(); e.returnValue = ''; } });
+
+/* ---------------- fullscreen, wake lock, idle ---------------- */
+function toggleFullscreen() {
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  else document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => {
+  $('#fsIcon').innerHTML = document.fullscreenElement
+    ? '<path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/>' : '<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/>';
+});
+async function requestWake() {
+  if (!S.wake || !('wakeLock' in navigator) || S.wakeLock || document.visibilityState !== 'visible') return;
+  try { S.wakeLock = await navigator.wakeLock.request('screen'); S.wakeLock.addEventListener('release', () => S.wakeLock = null); } catch {}
+}
+function releaseWake() { if (S.wakeLock) { S.wakeLock.release().catch(() => {}); S.wakeLock = null; } }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && S.live) requestWake(); });
+
+let idleTimer;
+function kickIdle() {
+  body.classList.remove('idle'); clearTimeout(idleTimer);
+  idleTimer = setTimeout(() => {
+    if (S.live && !body.classList.contains('panel-open') && !$('#controls').matches(':hover') && !$('#topbar').matches(':hover')) body.classList.add('idle');
+  }, 2600);
+}
+addEventListener('mousemove', kickIdle, { passive: true });
+addEventListener('pointerdown', kickIdle, { passive: true });
+
+/* ---------------- panels ---------------- */
+function openSettings() {
+  closeGuide(); $('#settings').classList.add('open'); body.classList.add('panel-open'); kickIdle();
+  enumerate().then(fillSelectors).catch(() => {});
+}
+function closeSettings() { $('#settings').classList.remove('open'); if (!$('#guide').classList.contains('open')) body.classList.remove('panel-open'); }
+function openGuide(tab) {
+  closeSettings(); $('#guide').classList.add('open'); body.classList.add('panel-open'); kickIdle();
+  if (tab) selectTab(tab);
+}
+function closeGuide() { $('#guide').classList.remove('open'); if (!$('#settings').classList.contains('open')) body.classList.remove('panel-open'); }
+function closePanels() { closeSettings(); closeGuide(); body.classList.remove('panel-open'); }
+function selectTab(tab) {
+  S.tab = tab;
+  if (DEVICES.includes(tab)) setDevice(tab);
+  $$('#guideTabs button').forEach(b => b.classList.toggle('on', b.dataset.t === tab));
+  $$('#guide [data-p]').forEach(p => p.classList.toggle('hidden', p.dataset.p !== tab));
+  $('#guide .gbody').scrollTop = 0;
+}
+/* checklist ticks are remembered (by position, so they survive a language switch) */
+function restoreChecks() {
+  const done = store.get('prepDone2', []);
+  $$('#guide .checklist > li').forEach((li, i) => li.classList.toggle('done', done.includes(i)));
+}
+function saveChecks() {
+  store.set('prepDone2', $$('#guide .checklist > li').map((li, i) => li.classList.contains('done') ? i : -1).filter(i => i >= 0));
+}
+
+/* ---------------- wiring ---------------- */
+function wire() {
+  $('#connectBtn').onclick = () => connect();
+  $('#welcomeGuideBtn').onclick = () => openGuide(S.device);
+  $('#prepBtn').onclick = () => openGuide('prep');
+  $('#guideBtn').onclick = () => $('#guide').classList.contains('open') ? closeGuide() : openGuide();
+  $('#settingsBtn').onclick = () => $('#settings').classList.contains('open') ? closeSettings() : openSettings();
+  $$('[data-lang-toggle]').forEach(b => b.onclick = () => setLang(LANG === 'zh' ? 'en' : 'zh'));
+  $$('#langSeg button').forEach(b => b.onclick = () => setLang(b.dataset.v));
+  $('#settingsClose').onclick = closeSettings; $('#guideClose').onclick = closeGuide; $('#scrim').onclick = closePanels;
+  $$('#guideTabs button').forEach(b => b.onclick = () => selectTab(b.dataset.t));
+  $('#hintGuide').onclick = () => openGuide('fix');
+  $('#hintDismiss').onclick = () => { S.hintDismissed = true; hideHint(); };
+
+  // delegated clicks for content that gets re-rendered when the language changes
+  document.addEventListener('click', e => {
+    const dv = e.target.closest('[data-device]'); if (dv) { setDevice(dv.dataset.device); return; }
+    if (e.target.closest('[data-goto-device]')) { selectTab(S.device); return; }
+    const g = e.target.closest('[data-goto]'); if (g) { selectTab(g.dataset.goto); return; }
+    const o = e.target.closest('[data-open-guide]'); if (o) { openGuide(o.dataset.openGuide); return; }
+    const li = e.target.closest('#guide .checklist > li');
+    if (li && !e.target.closest('a,button')) { li.classList.toggle('done'); saveChecks(); }
+  });
+
+  $('#muteBtn').onclick = toggleMute;
+  $('#volume').oninput = e => setVolume(e.target.value / 100);
+  $('#shotBtn').onclick = screenshot;
+  $('#recBtn').onclick = toggleRecording;
+  $('#statsBtn').onclick = () => { S.stats = !S.stats; store.set('stats', S.stats); $('#statsToggle').checked = S.stats; updateStatus(); };
+  $('#fsBtn').onclick = toggleFullscreen;
+  $('#stopBtn').onclick = disconnect;
+  video.ondblclick = toggleFullscreen;
+  video.addEventListener('resize', updateStatus);
+
+  const pSel = $('#presetSel');
+  pSel.onchange = () => { S.preset = pSel.value; store.set('preset', S.preset); restartVideo(); };
+  $('#videoSel').onchange = e => { S.prefVideo = e.target.value; store.set('video', S.prefVideo); restartVideo(); };
+  $('#audioSel').onchange = async e => {
+    S.prefAudio = e.target.value; store.set('audio', S.prefAudio); ensureAudioContext();
+    if (S.live) { await startAudio(chooseAudio(S.vDev)); fillSelectors(); }
+  };
+  $('#refreshBtn').onclick = async e => {
+    e.preventDefault();
+    try { await unlockLabels(); } catch {}
+    fillSelectors();
+    toast(t('found', { v: S.devices.video.length, a: S.devices.audio.filter(a => a.deviceId !== 'default' && a.deviceId !== 'communications').length }), { ms: 2000 });
+  };
+  $$('#scaleSeg button').forEach(b => b.onclick = () => setScale(b.dataset.v));
+  const st = $('#statsToggle'); st.checked = S.stats; st.onchange = () => { S.stats = st.checked; store.set('stats', S.stats); updateStatus(); };
+  const at = $('#autoToggle'); at.checked = S.auto; at.onchange = () => { S.auto = at.checked; store.set('autoConnect', S.auto); };
+  const wt = $('#wakeToggle'); wt.checked = S.wake; wt.onchange = () => { S.wake = wt.checked; store.set('wake', S.wake); S.wake && S.live ? requestWake() : releaseWake(); };
+  $('#openShots').onclick = () => api('/api/open?what=shots', { method: 'POST' }).catch(() => {});
+  $('#openVideos').onclick = () => api('/api/open?what=videos', { method: 'POST' }).catch(() => {});
+
+  addEventListener('keydown', e => {
+    if (e.ctrlKey || e.altKey || e.metaKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'select' || (tag === 'input' && e.target.type !== 'range' && e.target.type !== 'checkbox')) return;
+    const k = e.key.toLowerCase();
+    if (k === 'escape') { if (body.classList.contains('panel-open')) closePanels(); return; }
+    if (k === 'd') { $('#settings').classList.contains('open') ? closeSettings() : openSettings(); return; }
+    if (k === 'enter' && !S.live && !body.classList.contains('panel-open') && tag !== 'button') { connect(); return; }
+    if (!S.live) return;
+    if (k === 'f') toggleFullscreen();
+    else if (k === 'm') toggleMute();
+    else if (k === 's') screenshot();
+    else if (k === 'r') toggleRecording();
+    else if (k === 'i') $('#statsBtn').click();
+    else if (k === 'arrowup' && tag !== 'input') { e.preventDefault(); setVolume(S.volume + .05); }
+    else if (k === 'arrowdown' && tag !== 'input') { e.preventDefault(); setVolume(S.volume - .05); }
+    else return;
+    kickIdle();
+  });
+}
+function setScale(v) {
+  S.scale = v; store.set('scale', v); body.dataset.scale = v;
+  $$('#scaleSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+}
+
+/* ---------------- boot ---------------- */
+async function boot() {
+  $$('[data-i18n]').forEach(el => { EN_STATIC[el.dataset.i18n] = el.innerHTML; });
+  wire(); setScale(S.scale); applyVolume(); applyLang(); measure();
+  S.host = await detectHost();
+  if (S.host) {
+    body.classList.add('has-host'); $('#folderBox').classList.remove('hidden');
+    startHeartbeat(); renderVersion();
+  }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showError(new AppError('unsupported')); return; }
+  // If permission was already granted, connect straight away.
+  try {
+    await enumerate();
+    fillSelectors();
+    if (S.auto && haveLabels()) connect({ auto: true });
+  } catch {}
+}
+boot();
+})();
+</script>
+</body>
+</html>
