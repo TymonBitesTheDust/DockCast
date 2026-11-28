@@ -1,6 +1,6 @@
 # DockCast
 
-**Play your Nintendo Switch, or show your Samsung phone or tablet, on your Windows PC.**
+**Project your Nintendo Switch, Android device, or other console on your Windows PC.**
 
 <p align="center">
   <a href="https://github.com/TymonBitesTheDust/DockCast/releases/latest"><img src="docs/images/download-button.svg" width="440" alt="Download DockCast (newest version)"></a>
