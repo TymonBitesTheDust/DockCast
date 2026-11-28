@@ -239,12 +239,13 @@ option{background:#12161c}
 .section-title{font:600 13px var(--display);margin:24px 0 10px;padding-top:18px;border-top:1px solid var(--line)}
 
 /* ---------- guide modal ---------- */
-#guide{
+#guide,#ctl{
   position:fixed;left:50%;top:50%;transform:translate(-50%,-48%) scale(.98);z-index:31;width:min(880px,calc(100% - 32px));max-height:calc(100% - 48px);
   background:var(--panel-solid);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;opacity:0;pointer-events:none;
   transition:opacity .18s,transform .18s;box-shadow:0 30px 80px rgba(0,0,0,.6);user-select:text
 }
-#guide.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#guide.open,#ctl.open{opacity:1;pointer-events:auto;transform:translate(-50%,-50%)}
+#ctl{width:min(840px,calc(100% - 32px))}
 .tabs{display:flex;gap:4px;padding:0 20px;border-bottom:1px solid var(--line);overflow-x:auto}
 .tabs button{height:42px;padding:0 12px;border:0;background:none;color:var(--muted);font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap}
 .tabs button.on{color:var(--text);border-color:var(--accent)}
@@ -260,6 +261,60 @@ option{background:#12161c}
 .gbody .path{color:var(--text);font-weight:600}
 .callout{margin:4px 0 18px;padding:12px 14px;border-radius:10px;background:rgba(255,181,71,.07);border:1px solid rgba(255,181,71,.25);color:#f1dcc0;font-size:13.5px}
 .callout.ok{background:rgba(52,214,176,.07);border-color:rgba(52,214,176,.25);color:#cdeee3}
+.callout.plain{background:rgba(255,255,255,.03);border-color:var(--line);color:var(--muted)}
+a.btn{text-decoration:none;color:inherit}
+a.btn.primary{color:var(--accent-ink)}
+
+/* ---------- controllers ---------- */
+#ctlBtn{gap:7px;display:inline-flex;align-items:center}
+#ctlBtn svg{width:20px;height:20px}
+.badge{min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font:700 11px/18px var(--font);text-align:center}
+.badge.low{background:var(--danger);color:#fff}
+.ctl-intro{margin:0 0 14px;color:var(--muted)}
+.ctl-status{display:flex;align-items:flex-start;gap:10px;padding:11px 13px;border-radius:10px;background:var(--raise);border:1px solid var(--line);margin:2px 0 14px;font-weight:600;min-height:44px}
+.ctl-status .dot{flex:none;width:9px;height:9px;border-radius:50%;margin-top:6px;background:var(--faint)}
+.ctl-status.busy .dot{background:var(--accent);animation:blink 1s steps(1) infinite}
+.ctl-status.ok{border-color:rgba(52,214,176,.35)}
+.ctl-status.ok .dot{background:var(--accent)}
+.ctl-status.bad{border-color:rgba(255,93,93,.35);background:rgba(255,93,93,.06)}
+.ctl-status.bad .dot{background:var(--danger)}
+.ctl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.ctl-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.025);border:1px solid var(--line)}
+.ctl-row.ready{border-color:rgba(52,214,176,.45);background:rgba(52,214,176,.05)}
+.ctl-ico{flex:none;width:42px;height:42px;border-radius:11px;background:var(--raise);display:grid;place-items:center;color:var(--text)}
+.ctl-ico svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ctl-main{flex:1;min-width:0}
+.ctl-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl-model{color:var(--muted);font-weight:500;margin-left:8px}
+.ctl-sub{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:3px;font-size:12.5px;color:var(--muted)}
+.ctl-sub .st.conn{color:var(--accent);font-weight:600}
+.ctl-sub .st.ready{color:#cdeee3;font-weight:600}
+.ctl-addr{font:11.5px ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--faint)}
+.batt{display:inline-flex;align-items:center;gap:7px;color:var(--text);font-weight:600}
+.batt i{position:relative;display:inline-block;width:22px;height:11px;border:1.5px solid currentColor;border-radius:3px;box-sizing:border-box}
+.batt i::after{content:"";position:absolute;right:-4px;top:2px;width:2px;height:4px;background:currentColor;border-radius:0 1px 1px 0}
+.batt i b{position:absolute;left:1px;top:1px;bottom:1px;border-radius:1px;background:currentColor;width:var(--w)}
+.batt.low{color:var(--danger)}
+.batt.chg{color:var(--accent)}
+.ctl-actions{display:flex;gap:6px;flex:none}
+.ctl-actions .btn{height:34px}
+.ctl-rename{display:flex;gap:6px;margin-top:9px}
+.ctl-rename input{flex:1;min-width:0;height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line-strong);background:var(--bg);color:var(--text)}
+.ctl-empty{padding:24px 18px;text-align:center;color:var(--muted);border:1px dashed var(--line-strong);border-radius:12px;margin-bottom:14px}
+.ctl-empty svg{width:34px;height:34px;display:block;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;opacity:.7}
+.ctl-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px;margin:2px 0 6px}
+.tog{display:inline-flex;align-items:center;gap:9px;cursor:pointer;font-size:13px}
+.tog input{width:38px;height:22px;-webkit-appearance:none;appearance:none;border-radius:99px;background:#2a3240;position:relative;cursor:pointer;transition:background .15s;margin:0;flex:none}
+.tog input::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog input:checked{background:var(--accent)}
+.tog input:checked::after{transform:translateX(16px)}
+.ctl-autonote{font-size:12px;color:var(--faint);margin:0 0 16px}
+.ctl-more{border-top:1px solid var(--line);padding:11px 0}
+.ctl-more summary{cursor:pointer;font-weight:600;color:var(--muted)}
+.ctl-more ul{color:var(--muted);margin:8px 0 0;padding-left:18px}
+.ctl-more li{margin-bottom:5px}
+#ctlLog{max-height:170px;overflow:auto;margin:8px 0 0;padding:10px;border-radius:8px;background:#07090c;border:1px solid var(--line);font:11.5px/1.55 ui-monospace,"Cascadia Mono",Consolas,monospace;color:#aeb8c5;white-space:pre-wrap;user-select:text}
+.spin{width:12px;height:12px;border:2px solid rgba(255,255,255,.2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:-2px;margin-right:4px}
 
 .checklist{list-style:none;margin:0;padding:0}
 .checklist>li{position:relative;padding:0 0 15px 36px;cursor:pointer}
@@ -307,6 +362,7 @@ option{background:#12161c}
   </div>
   <div class="pill" id="statusPill"><span class="dot"></span><span id="statusText">Not connected</span></div>
   <div class="spacer"></div>
+  <button class="iconbtn text" id="ctlBtn" data-i18n-aria="a.ctl" aria-label="Controllers"><svg class="i" viewBox="0 0 24 24"><path d="M7 8.5h10a4 4 0 0 1 3.9 4.9l-.8 3.5a2.2 2.2 0 0 1-3.8 1L14.6 15.5H9.4l-1.7 2.4a2.2 2.2 0 0 1-3.8-1l-.8-3.5A4 4 0 0 1 7 8.5z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.6" cy="11.6" r=".7" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13.4" r=".7" fill="currentColor" stroke="none"/></svg><span data-i18n="c.btn">Controllers</span><span class="badge hidden" id="ctlBadge"></span><span class="tip" data-i18n="tip.ctl">Connect Switch controllers <kbd>C</kbd></span></button>
   <button class="iconbtn text" id="langBtn" data-lang-toggle aria-label="Language / 語言">中文<span class="tip">Language / 語言</span></button>
   <button class="iconbtn" id="guideBtn" data-i18n-aria="a.guide" aria-label="Setup guide"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.4c-.6.3-1 .8-1 1.5v.6"/><circle cx="12" cy="17.2" r=".4" fill="currentColor"/></svg><span class="tip" data-i18n="tip.guide">Setup guide</span></button>
   <button class="iconbtn" id="settingsBtn" data-i18n-aria="a.settings" aria-label="Settings"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span class="tip" data-i18n="tip.settings">Settings <kbd>D</kbd></span></button>
@@ -421,6 +477,7 @@ option{background:#12161c}
       <kbd>R</kbd><span>Start / stop recording</span>
       <kbd>I</kbd><span>Stats overlay</span>
       <kbd>D</kbd><span>Settings</span>
+      <kbd>C</kbd><span>Controllers</span>
       <kbd>Esc</kbd><span>Close panels / exit fullscreen</span>
     </div>
     <div class="note" style="margin-top:18px" data-i18n="s.lagNote">Every capture card adds a little delay. For timing-critical games, use your card's HDMI passthrough to a monitor and treat DockCast as the preview.</div>
@@ -428,12 +485,52 @@ option{background:#12161c}
     <div class="about"><b>DockCast</b> <span class="ver-text"></span> · <span id="aboutKind"></span></div>
     <div class="lbl note" style="margin:12px 0 6px;font-weight:600" data-i18n="s.newTitle">What's new</div>
     <div class="whatsnew" data-i18n="s.whatsNew">
+      <div><b>1.3.0</b>Controllers: connect Nintendo Switch Joy-Con and Pro Controllers to this PC over Bluetooth, with battery levels and low-battery warnings (merged in from Switch Controller Connector). The .exe is also much smaller.</div>
       <div><b>1.2.0</b>Works with any HDMI device: new Samsung Galaxy and Other devices guides, a checklist that adapts to your device, and the version number shown in the app and in the .exe's file details.</div>
       <div><b>1.1.0</b>Traditional Chinese, and the "Before you start" checklist.</div>
       <div><b>1.0.0</b>First release.</div>
     </div>
   </div>
 </aside>
+
+<!-- ======= controllers ======= -->
+<section id="ctl" role="dialog" aria-modal="true" aria-label="Controllers">
+  <div class="dhead"><h2 data-i18n="c.title">Controllers</h2><span class="spacer"></span><button class="iconbtn text" data-lang-toggle aria-label="Language / 語言" style="margin-right:6px">中文</button><button class="iconbtn" id="ctlClose" data-i18n-aria="a.close" aria-label="Close"><svg class="i" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>
+  <div class="gbody">
+    <div id="ctlNoHost" class="hidden" data-i18n="c.noHost">
+      <div class="callout">Connecting controllers needs the DockCast app (the <b>.exe</b>), because web pages aren't allowed to pair Bluetooth controllers. Everything else works in this HTML version.</div>
+      <a class="btn primary" href="https://github.com/TymonBitesTheDust/DockCast/releases/latest" target="_blank" rel="noopener">Download DockCast</a>
+    </div>
+    <div id="ctlMain">
+      <p class="ctl-intro" data-i18n="c.intro">Use Nintendo Switch controllers (Joy-Con and Pro Controller) with games on this PC, over Bluetooth.</p>
+      <ol data-i18n="c.steps">
+        <li><b>Hold the small SYNC button until the lights run back and forth</b><p>Joy-Con: on the rail between SL and SR · Pro Controller: on top, next to the USB-C port.</p></li>
+        <li><b>Click Connect next to it</b><p>Any old pairing is cleared and redone for you. It keeps trying for about 45 seconds.</p></li>
+        <li><b>Optional: give it a nickname</b><p>So you can tell your controllers apart, here and in Windows' Bluetooth list.</p></li>
+      </ol>
+      <div class="ctl-status" id="ctlStatus"><span class="dot"></span><span id="ctlStatusText"></span></div>
+      <div class="ctl-list" id="ctlList"></div>
+      <div class="ctl-empty hidden" id="ctlEmpty"><svg viewBox="0 0 24 24"><path d="M7 8.5h10a4 4 0 0 1 3.9 4.9l-.8 3.5a2.2 2.2 0 0 1-3.8 1L14.6 15.5H9.4l-1.7 2.4a2.2 2.2 0 0 1-3.8-1l-.8-3.5A4 4 0 0 1 7 8.5z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.6" cy="11.6" r=".7" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13.4" r=".7" fill="currentColor" stroke="none"/></svg><span data-i18n="c.empty">No controllers yet. Hold the SYNC button on your controller until its lights run back and forth, and it will appear here.</span></div>
+      <div class="ctl-bar">
+        <button class="btn small" id="ctlRescan" data-i18n="c.rescan">Rescan</button>
+        <label class="tog"><input type="checkbox" id="ctlAuto"><span data-i18n="c.auto">Auto-connect controllers that enter pairing mode</span></label>
+        <label class="tog"><input type="checkbox" id="ctlAll"><span data-i18n="c.all">Show all Bluetooth devices</span></label>
+      </div>
+      <p class="ctl-autonote" data-i18n="c.autoNote">Leave auto-connect off while you pair a controller back to your Switch, or this PC may grab it first.</p>
+      <div class="callout plain" data-i18n="c.note">A controller connects to one device at a time. To use it on your Switch again, open <b>Controllers → Change Grip/Order</b> on the Switch and press the controller's SYNC button, or slide the Joy-Con onto the console.</div>
+      <details class="ctl-more"><summary data-i18n="c.problems">Problems?</summary><div data-i18n="c.fix">
+        <ul>
+          <li><b>The controller doesn't appear.</b> Hold SYNC until the lights <i>run</i> back and forth, not just blink. Move closer to the PC and check Bluetooth is on.</li>
+          <li><b>"Couldn't pair… no answer from the controller".</b> It left pairing mode. Hold SYNC again and click Connect.</li>
+          <li><b>"Couldn't remove the old pairing".</b> Remove the controller in Windows <b>Settings → Bluetooth &amp; devices</b>, then click Connect.</li>
+          <li><b>No battery shown.</b> It appears a few seconds after the controller connects. If another tool has taken exclusive control of the controller (for example HidHide), DockCast can't read it.</li>
+          <li><b>No low-battery warning.</b> DockCast has to be open (minimised is fine). Check that notifications for DockCast are on in <b>Settings → System → Notifications</b>, and that Do Not Disturb is off.</li>
+          <li><b>The lights keep running after it connects.</b> That's normal on a PC.</li>
+        </ul></div></details>
+      <details class="ctl-more"><summary data-i18n="c.log">Details (log)</summary><pre id="ctlLog"></pre></details>
+    </div>
+  </div>
+</section>
 
 <!-- ======= setup guide ======= -->
 <section id="guide" role="dialog" aria-modal="true" aria-label="Setup guide">
@@ -588,11 +685,38 @@ const ZH_STATIC = {
       <kbd>R</kbd><span>開始／停止錄影</span>
       <kbd>I</kbd><span>即時數據</span>
       <kbd>D</kbd><span>設定</span>
+      <kbd>C</kbd><span>控制器</span>
       <kbd>Esc</kbd><span>關閉面板／離開全螢幕</span>`,
   's.about': '關於', 's.newTitle': '更新內容',
-  's.whatsNew': `<div><b>1.2.0</b>支援任何 HDMI 裝置：新增 Samsung Galaxy 及其他裝置指南、會按裝置調整的準備清單，並在應用程式及 .exe 的檔案詳細資料中顯示版本號碼。</div>
+  's.whatsNew': `<div><b>1.3.0</b>控制器：透過藍牙把 Nintendo Switch 的 Joy-Con 和 Pro 控制器連接到這部電腦，查看電量，並在電量偏低時收到提示（由 Switch Controller Connector 合併而來）。.exe 檔案也變得小很多。</div>
+      <div><b>1.2.0</b>支援任何 HDMI 裝置：新增 Samsung Galaxy 及其他裝置指南、會按裝置調整的準備清單，並在應用程式及 .exe 的檔案詳細資料中顯示版本號碼。</div>
       <div><b>1.1.0</b>新增繁體中文及「開始前準備」清單。</div>
       <div><b>1.0.0</b>首個版本。</div>`,
+  'tip.ctl': '連接 Switch 控制器 <kbd>C</kbd>',
+  'c.btn': '控制器',
+  'c.title': '控制器',
+  'c.noHost': `<div class="callout">連接控制器需要 DockCast 應用程式（<b>.exe</b>），因為網頁不可以配對藍牙控制器。其他功能在這個 HTML 版本都可以正常使用。</div>
+      <a class="btn primary" href="https://github.com/TymonBitesTheDust/DockCast/releases/latest" target="_blank" rel="noopener">下載 DockCast</a>`,
+  'c.intro': '透過藍牙，用 Nintendo Switch 控制器（Joy-Con 和 Pro 控制器）玩這部電腦上的遊戲。',
+  'c.steps': `<li><b>按住小小的 SYNC 鍵，直至燈號來回閃動</b><p>Joy-Con：在 SL 和 SR 之間的滑軌上 · Pro 控制器：在頂部 USB-C 插孔旁邊。</p></li>
+        <li><b>按它旁邊的「連接」</b><p>舊配對會自動清除並重新配對。會持續嘗試大約 45 秒。</p></li>
+        <li><b>可選：為它取個暱稱</b><p>方便在這裡和 Windows 的藍牙清單中分辨你的控制器。</p></li>`,
+  'c.empty': '還沒有控制器。按住控制器的 SYNC 鍵直至燈號來回閃動，它就會出現在這裡。',
+  'c.rescan': '重新掃描',
+  'c.auto': '自動連接進入配對模式的控制器',
+  'c.all': '顯示所有藍牙裝置',
+  'c.autoNote': '把控制器重新配對回 Switch 時，請關閉自動連接，否則這部電腦可能會搶先連接它。',
+  'c.note': '控制器同一時間只能連接一部裝置。想在 Switch 上再用它，在 Switch 開啟<b>「控制器」→「更改握法／順序」</b>，然後按控制器的 SYNC 鍵，或把 Joy-Con 裝回主機。',
+  'c.problems': '遇到問題？',
+  'c.fix': `<ul>
+          <li><b>控制器沒有出現。</b>按住 SYNC 鍵直至燈號<i>來回閃動</i>，而不只是閃爍。靠近電腦一點，並確認藍牙已開啟。</li>
+          <li><b>「無法配對⋯控制器沒有回應」。</b>它已離開配對模式。再按住 SYNC 鍵，然後按「連接」。</li>
+          <li><b>「無法移除舊配對」。</b>在 Windows <b>設定 → 藍牙與裝置</b>中移除控制器，然後按「連接」。</li>
+          <li><b>沒有顯示電量。</b>電量會在控制器連接後幾秒才出現。如果有其他工具獨佔了控制器（例如 HidHide），DockCast 就讀不到。</li>
+          <li><b>沒有電量偏低提示。</b>DockCast 必須開著（最小化也可以）。請確認 <b>設定 → 系統 → 通知</b>中 DockCast 的通知已開啟，並且「請勿打擾」已關閉。</li>
+          <li><b>連接後燈號仍然來回閃動。</b>在電腦上這是正常的。</li>
+        </ul>`,
+  'c.log': '詳細資料（記錄）',
   's.lagNote': '每張擷取卡都會帶來少許延遲。玩講求時機的遊戲時，建議用擷取卡的 HDMI 直通輸出接到螢幕上玩，把 DockCast 當作預覽畫面。',
   'g.title': '安裝指南',
   'g.tPrep': '開始前準備', 'g.tNs1': 'Switch／OLED', 'g.tNs2': 'Switch 2', 'g.tGalaxy': 'Samsung Galaxy', 'g.tOther': '其他裝置', 'g.tFix': '疑難排解',
@@ -705,6 +829,22 @@ const MSG = {
     'd.ns1': 'Switch / OLED', 'd.ns2': 'Switch 2', 'd.galaxy': 'Samsung Galaxy', 'd.other': 'Other HDMI device',
     'n1': 'Your device', 'n1s': 'HDMI out',
     aboutHost: 'Windows app (.exe)', aboutHtml: 'HTML version',
+    'a.ctl': 'Controllers',
+    'c.btn': 'Controllers',
+    'c.connect': 'Connect', 'c.forget': 'Forget pairing', 'c.rename': 'Nickname', 'c.save': 'Save', 'c.cancel': 'Cancel',
+    'c.nickPh': 'e.g. Red Joy-Con or Pro (left desk)', 'c.working': 'Working…', 'c.unnamed': '(unnamed device)',
+    'c.st.connected': 'Connected', 'c.st.saved': 'Saved, not connected – will re-pair', 'c.st.pairing': 'In pairing mode – ready',
+    'c.st.discoverable': 'Discoverable – ready to pair', 'c.charging': 'charging', 'c.chargeSoon': 'charge soon',
+    'c.lvl.full': 'full', 'c.lvl.medium': 'medium', 'c.lvl.low': 'low', 'c.lvl.critical': 'very low', 'c.lvl.empty': 'empty', 'c.lvl.unknown': 'unknown',
+    'c.h.scanErr': 'Bluetooth scanning isn\'t working. Make sure Bluetooth is on and an adapter is plugged in, then click Rescan.',
+    'c.h.one': 'A controller is in pairing mode – click Connect.',
+    'c.h.many': '{n} controllers are in pairing mode – click Connect next to the one you want.',
+    'c.h.connected': 'Connected: {names}. To add another, hold its SYNC button until the lights run.',
+    'c.h.saved': 'Found a saved controller. Hold its SYNC button until the lights run, then click Connect.',
+    'c.h.scanning': 'Scanning… put your controller in pairing mode and it will show up here.',
+    'c.lost': 'Lost contact with DockCast. Close this window and open DockCast again.',
+    'c.busyToast': 'Wait for the current step to finish first.', 'c.goneToast': 'That device has gone. Click Rescan.', 'c.failToast': 'That didn\'t work. Try again.',
+    'c.lowToast': '{name} is down to about {p}% battery. Charge it soon.', 'c.lowToastNoPct': '{name}\'s battery is very low. Charge it soon.',
   },
   zh: {
     'a.guide': '安裝指南', 'a.settings': '設定', 'a.shot': '截圖', 'a.rec': '錄影', 'a.stats': '即時數據',
@@ -738,12 +878,28 @@ const MSG = {
     'd.ns1': 'Switch／OLED', 'd.ns2': 'Switch 2', 'd.galaxy': 'Samsung Galaxy', 'd.other': '其他 HDMI 裝置',
     'n1': '你的裝置', 'n1s': 'HDMI 輸出',
     aboutHost: 'Windows 應用程式（.exe）', aboutHtml: 'HTML 版本',
+    'a.ctl': '控制器',
+    'c.btn': '控制器',
+    'c.connect': '連接', 'c.forget': '忘記配對', 'c.rename': '暱稱', 'c.save': '儲存', 'c.cancel': '取消',
+    'c.nickPh': '例如：紅色 Joy-Con 或 Pro（左邊桌子）', 'c.working': '處理中⋯', 'c.unnamed': '（未命名裝置）',
+    'c.st.connected': '已連接', 'c.st.saved': '已儲存，未連接 – 會重新配對', 'c.st.pairing': '配對模式中 – 可以連接',
+    'c.st.discoverable': '可被發現 – 可以配對', 'c.charging': '充電中', 'c.chargeSoon': '請盡快充電',
+    'c.lvl.full': '滿', 'c.lvl.medium': '中', 'c.lvl.low': '低', 'c.lvl.critical': '非常低', 'c.lvl.empty': '沒電', 'c.lvl.unknown': '未知',
+    'c.h.scanErr': '藍牙掃描無法運作。請確認藍牙已開啟並已插上介面卡，然後按「重新掃描」。',
+    'c.h.one': '有一個控制器正在配對模式 – 按「連接」。',
+    'c.h.many': '有 {n} 個控制器正在配對模式 – 按你想要的那個旁邊的「連接」。',
+    'c.h.connected': '已連接：{names}。想多加一個，按住它的 SYNC 鍵直至燈號來回閃動。',
+    'c.h.saved': '找到一個已儲存的控制器。按住它的 SYNC 鍵直至燈號來回閃動，然後按「連接」。',
+    'c.h.scanning': '掃描中⋯讓控制器進入配對模式，它就會出現在這裡。',
+    'c.lost': '與 DockCast 失去聯絡。請關閉這個視窗，再重新開啟 DockCast。',
+    'c.busyToast': '請先等目前的步驟完成。', 'c.goneToast': '該裝置已經不見了。請按「重新掃描」。', 'c.failToast': '操作失敗，請再試一次。',
+    'c.lowToast': '{name} 的電量只剩大約 {p}%，請盡快充電。', 'c.lowToastNoPct': '{name} 的電量非常低，請盡快充電。',
   },
 };
 
 /* ---------------- version ---------------- */
-const APP_VERSION = '1.2.0';
-const EXE_NAME = `DockCast-${APP_VERSION}.exe`;
+const APP_VERSION = '1.3.0';
+const EXE_NAME = `DockCast-V${APP_VERSION}.exe`;
 document.title = `DockCast ${APP_VERSION}`;
 
 /* ---------------- helpers ---------------- */
@@ -887,7 +1043,7 @@ function applyLang() {
   // keep the guide on the tab that was open, and any ticked checklist items
   selectTab(S.tab || 'prep'); restoreChecks(); renderDevice(); renderVersion();
 }
-function setLang(l) { if (l === LANG) return; LANG = l; store.set('lang', l); applyLang(); }
+function setLang(l) { if (l === LANG) return; LANG = l; store.set('lang', l); applyLang(); ctlSendPrefs(); if (CTL.open) renderCtl(); }
 
 /* ---------------- toast & messages ---------------- */
 let toastTimer;
@@ -1383,16 +1539,16 @@ addEventListener('pointerdown', kickIdle, { passive: true });
 
 /* ---------------- panels ---------------- */
 function openSettings() {
-  closeGuide(); $('#settings').classList.add('open'); body.classList.add('panel-open'); kickIdle();
+  closeGuide(); closeCtl(); $('#settings').classList.add('open'); body.classList.add('panel-open'); kickIdle();
   enumerate().then(fillSelectors).catch(() => {});
 }
-function closeSettings() { $('#settings').classList.remove('open'); if (!$('#guide').classList.contains('open')) body.classList.remove('panel-open'); }
+function closeSettings() { $('#settings').classList.remove('open'); if (!$('#guide').classList.contains('open') && !$('#ctl').classList.contains('open')) body.classList.remove('panel-open'); }
 function openGuide(tab) {
-  closeSettings(); $('#guide').classList.add('open'); body.classList.add('panel-open'); kickIdle();
+  closeSettings(); closeCtl(); $('#guide').classList.add('open'); body.classList.add('panel-open'); kickIdle();
   if (tab) selectTab(tab);
 }
-function closeGuide() { $('#guide').classList.remove('open'); if (!$('#settings').classList.contains('open')) body.classList.remove('panel-open'); }
-function closePanels() { closeSettings(); closeGuide(); body.classList.remove('panel-open'); }
+function closeGuide() { $('#guide').classList.remove('open'); if (!$('#settings').classList.contains('open') && !$('#ctl').classList.contains('open')) body.classList.remove('panel-open'); }
+function closePanels() { closeSettings(); closeGuide(); closeCtl(); body.classList.remove('panel-open'); }
 function selectTab(tab) {
   S.tab = tab;
   if (DEVICES.includes(tab)) setDevice(tab);
@@ -1470,6 +1626,7 @@ function wire() {
     const k = e.key.toLowerCase();
     if (k === 'escape') { if (body.classList.contains('panel-open')) closePanels(); return; }
     if (k === 'd') { $('#settings').classList.contains('open') ? closeSettings() : openSettings(); return; }
+    if (k === 'c') { CTL.open ? closeCtl() : openCtl(); return; }
     if (k === 'enter' && !S.live && !body.classList.contains('panel-open') && tag !== 'button') { connect(); return; }
     if (!S.live) return;
     if (k === 'f') toggleFullscreen();
@@ -1488,6 +1645,258 @@ function setScale(v) {
   $$('#scaleSeg button').forEach(b => b.classList.toggle('on', b.dataset.v === v));
 }
 
+
+/* ================================================================
+   Controllers (DockCast.exe only): connect Nintendo Switch controllers
+   to this PC over Bluetooth. The exe does the Bluetooth work; this
+   panel shows its state and sends it commands.
+   ================================================================ */
+const CTL = { state: null, open: false, timer: null, renaming: null, alertSeq: null, rows: new Map(), logSeq: -1 };
+const ICON_PAD = '<path d="M7 8.5h10a4 4 0 0 1 3.9 4.9l-.8 3.5a2.2 2.2 0 0 1-3.8 1L14.6 15.5H9.4l-1.7 2.4a2.2 2.2 0 0 1-3.8-1l-.8-3.5A4 4 0 0 1 7 8.5z"/><path d="M8 11v3M6.5 12.5h3"/><circle cx="15.6" cy="11.6" r=".7" fill="currentColor" stroke="none"/><circle cx="17.4" cy="13.4" r=".7" fill="currentColor" stroke="none"/>';
+const ICON_JOY = '<rect x="8.2" y="2.8" width="7.6" height="18.4" rx="3.8"/><circle cx="12" cy="8.2" r="1.7"/><path d="M11 14.6h2M12 13.6v2"/>';
+const ICON_BT = '<path d="M7.5 7.5l9 9-4.5 4.5V3l4.5 4.5-9 9"/>';
+const escHtml = x => String(x).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* Messages from the Bluetooth engine are English; translate the known ones. */
+const ZH_REASON = {
+  'no answer from the controller': '控制器沒有回應', 'controller not found – is it in pairing mode?': '找不到控制器，它在配對模式嗎？',
+  'timed out waiting for the controller': '等候控制器逾時', 'connection rejected by the controller': '控制器拒絕連接',
+  'pairing canceled': '配對已取消', 'another pairing is already in progress': '另一個配對正在進行中', 'Bluetooth adapter error': '藍牙介面卡錯誤',
+  'authentication failed': '驗證失敗', 'too many Bluetooth connections': '藍牙連接太多',
+};
+const ZH_MSG = [
+  [/^Connecting…$/, '連接中⋯'],
+  [/^Controller in pairing mode detected – connecting…$/, '偵測到配對模式中的控制器，正在連接⋯'],
+  [/^Removing the old pairing for (.+)…$/, '正在移除 $1 的舊配對⋯'],
+  [/^Pairing with (.+)… keep it in pairing mode \(lights running back and forth\)\.$/, '正在與 $1 配對⋯請保持配對模式（燈號來回閃動）。'],
+  [/^Still trying… if the lights stopped running, press and hold SYNC again\.$/, '仍在嘗試⋯如果燈號停止閃動，請再按住 SYNC 鍵。'],
+  [/^Paired with (.+)\. Waiting for it to connect…$/, '已與 $1 配對，正在等待連接⋯'],
+  [/^Done! (.+) is connected\.$/, '完成！$1 已連接。'],
+  [/^Done! (.+) is paired\. If it doesn't respond yet, press any button on it\.$/, '完成！$1 已配對。如果它還沒有反應，按一下它的任何按鈕。'],
+  [/^Couldn't pair with (.+) \((.+)\)\. Hold the SYNC button until the lights run back and forth, then click Connect again\.$/,
+    (m, a, b) => `無法與 ${a} 配對（${ZH_REASON[b] || b}）。請按住 SYNC 鍵直至燈號來回閃動，然後再按「連接」。`],
+  [/^(.+) is already connected\. If it isn't responding, click Forget pairing, put it in pairing mode and Connect again\.$/, '$1 已經連接。如果它沒有反應，按「忘記配對」，讓它進入配對模式，再按「連接」。'],
+  [/^Couldn't find that (?:controller|device) anymore \((.+)\)\. Click Rescan and try again\.$/, '找不到該裝置（$1）。按「重新掃描」後再試一次。'],
+  [/^Couldn't remove the old pairing(?: \((.+)\))?\. Remove the controller in Settings > Bluetooth & devices, then try again\.$/, '無法移除舊配對。請在「設定 > 藍牙與裝置」中移除控制器，然後再試一次。'],
+  [/^Windows has no saved pairing for (.+)\.$/, 'Windows 沒有 $1 的已儲存配對。'],
+  [/^Removing the saved pairing for (.+)…$/, '正在移除 $1 的已儲存配對⋯'],
+  [/^Removed (.+) from Windows\. Put it in pairing mode and click Connect\.$/, '已從 Windows 移除 $1。讓它進入配對模式，然後按「連接」。'],
+  [/^Bluetooth is turned off\. Turn it on in Windows Settings, then try again\.$/, '藍牙已關閉。請在 Windows 設定中開啟，然後再試一次。'],
+  [/^Bluetooth is turned off\. Turn it on \(Settings > Bluetooth & devices\), then click Rescan\.$/, '藍牙已關閉。請開啟藍牙（設定 > 藍牙與裝置），然後按「重新掃描」。'],
+  [/^No Bluetooth adapter found\. Plug one in \(or turn Bluetooth on\), then click Rescan\.$/, '找不到藍牙介面卡。請插上一個（或開啟藍牙），然後按「重新掃描」。'],
+  [/^Saved! This controller is now "(.+)" here and in Windows' Bluetooth list\.$/, '已儲存！這個控制器在這裡和 Windows 藍牙清單中都會顯示為「$1」。'],
+  [/^Saved "(.+)"\. It's also applied in Windows once you connect it\.$/, '已儲存「$1」。連接後也會套用到 Windows。'],
+  [/^Nickname removed – back to "(.+)"\.$/, '已移除暱稱，改回「$1」。'],
+  [/^Nickname removed\.$/, '已移除暱稱。'],
+  [/^Saved the nickname in this app, but Windows refused to rename the device \((.+)\)\. It will still show here\.$/, '已在 DockCast 儲存暱稱，但 Windows 拒絕重新命名裝置（$1）。這裡仍會顯示暱稱。'],
+  [/^Can't name this device: Windows didn't report its Bluetooth address\.$/, '無法為這個裝置命名：Windows 沒有提供它的藍牙位址。'],
+  [/^Couldn't save the nickname: (.+)$/, '無法儲存暱稱：$1'],
+  [/^(.+) is down to about (\d+)% battery\. Charge it soon so it doesn't switch off mid-game\.$/, '$1 的電量只剩大約 $2%。請盡快充電，以免遊戲途中關機。'],
+  [/^(.+)'s battery is very low\. Charge it soon so it doesn't switch off mid-game\.$/, '$1 的電量非常低。請盡快充電，以免遊戲途中關機。'],
+];
+function trMsg(text) {
+  if (LANG !== 'zh' || !text) return text;
+  for (const [re, to] of ZH_MSG) if (re.test(text)) return text.replace(re, to);
+  return text;
+}
+
+function ctlLabel(r) {
+  if (r.nickname) {
+    const model = r.model || (r.name !== r.nickname ? r.name : '');
+    return { title: r.nickname, model: model && model.trim() && model !== r.nickname ? model : '' };
+  }
+  return { title: r.name && r.name.trim() ? r.name : t('c.unnamed'), model: '' };
+}
+function ctlRank(r) { return (r.isSwitch ? 0 : 10) + (!r.paired ? 0 : !r.connected ? 1 : 2); }
+function ctlVisible(rows) {
+  const all = $('#ctlAll').checked;
+  return rows.filter(r => r.isSwitch || all)
+    .sort((a, b) => ctlRank(a) - ctlRank(b) || ctlLabel(a).title.localeCompare(ctlLabel(b).title));
+}
+function battShort(b) {
+  if (b.charging) return t('c.charging');
+  if (b.percent != null) return `~${b.percent}%`;
+  return t('c.lvl.' + (b.level || 'unknown'));
+}
+function battHtml(b) {
+  if (!b) return '';
+  const fill = b.charging ? 60 : b.percent != null ? b.percent : ({ full: 100, medium: 60, low: 30, critical: 10, empty: 3 }[b.level] ?? 50);
+  const cls = b.charging ? ' chg' : b.low ? ' low' : '';
+  return `<span class="batt${cls}"><i><b style="--w:${Math.max(8, Math.min(100, fill))}%"></b></i>${escHtml(battShort(b))}${b.low && !b.charging ? ' · ' + escHtml(t('c.chargeSoon')) : ''}</span>`;
+}
+function ctlRowStatus(r) {
+  if (r.busy) return ['busy', t('c.working')];
+  if (r.connected) return ['conn', t('c.st.connected')];
+  if (r.paired) return ['saved', t('c.st.saved')];
+  if (r.isSwitch) return ['ready', t('c.st.pairing') + (r.rssi != null ? `  (${r.rssi} dBm)` : '')];
+  return ['disc', t('c.st.discoverable')];
+}
+function ctlHint(s) {
+  if (s.sticky) return [s.sticky.ok === false ? 'bad' : s.sticky.ok ? 'ok' : 'busy', trMsg(s.sticky.text)];
+  if (s.busy) return ['busy', t('c.working')];
+  if (s.radio === 'off') return ['bad', trMsg('Bluetooth is turned off. Turn it on (Settings > Bluetooth & devices), then click Rescan.')];
+  if (s.radio === 'missing' && !s.rows.length) return ['bad', trMsg('No Bluetooth adapter found. Plug one in (or turn Bluetooth on), then click Rescan.')];
+  if (s.scanError) return ['bad', t('c.h.scanErr')];
+  const sw = s.rows.filter(r => r.isSwitch);
+  const ready = sw.filter(r => !r.paired).length, saved = sw.filter(r => r.paired && !r.connected).length;
+  const conn = sw.filter(r => r.connected).map(r => (r.nickname || r.name) + (r.battery ? ` (${battShort(r.battery)})` : '')).sort();
+  if (ready === 1) return ['ok', t('c.h.one')];
+  if (ready > 1) return ['ok', t('c.h.many', { n: ready })];
+  if (conn.length) return ['', t('c.h.connected', { names: conn.join(LANG === 'zh' ? '、' : ', ') })];
+  if (saved) return ['', t('c.h.saved')];
+  return ['busy', t('c.h.scanning')];
+}
+
+function setHTML(el, html) { if (el._h !== html) { el.innerHTML = html; el._h = html; } }
+function ctlMakeRow(id) {
+  const el = document.createElement('div');
+  el.className = 'ctl-row'; el.dataset.id = id;
+  el.innerHTML = `<div class="ctl-ico"></div>
+    <div class="ctl-main"><div class="ctl-name"><span class="n"></span><span class="ctl-model"></span></div><div class="ctl-sub"></div>
+      <div class="ctl-rename hidden"><input type="text" spellcheck="false" autocomplete="off"><button class="btn small primary" data-act="save"></button><button class="btn small" data-act="cancel"></button></div></div>
+    <div class="ctl-actions"><button class="btn small" data-act="rename"></button><button class="btn small" data-act="forget"></button><button class="btn small" data-act="connect"></button></div>`;
+  return el;
+}
+function ctlUpdateRow(el, r, anyBusy) {
+  const lab = ctlLabel(r), [stc, stt] = ctlRowStatus(r);
+  el.classList.toggle('ready', r.isSwitch && !r.paired && !r.busy);
+  const icon = !r.isSwitch ? ICON_BT : /joy-con/i.test(r.model || r.name) ? ICON_JOY : ICON_PAD;
+  setHTML($('.ctl-ico', el), `<svg viewBox="0 0 24 24">${icon}</svg>`);
+  $('.n', el).textContent = lab.title;
+  $('.ctl-model', el).textContent = lab.model;
+  setHTML($('.ctl-sub', el), `<span class="st ${stc}">${r.busy ? '<span class="spin"></span>' : ''}${escHtml(stt)}</span>${battHtml(r.battery)}${r.address ? `<span class="ctl-addr">${escHtml(r.address)}</span>` : ''}`);
+  const btn = a => $(`.ctl-actions [data-act=${a}]`, el);
+  btn('connect').textContent = t('c.connect');
+  btn('connect').classList.toggle('primary', !r.connected);
+  btn('connect').disabled = anyBusy;
+  btn('forget').textContent = t('c.forget');
+  btn('forget').classList.toggle('hidden', !r.paired);
+  btn('forget').disabled = anyBusy;
+  btn('rename').textContent = t('c.rename');
+  btn('rename').disabled = anyBusy || !r.address;
+  const rn = $('.ctl-rename', el), inp = $('input', rn);
+  rn.classList.toggle('hidden', CTL.renaming !== r.id);
+  $('[data-act=save]', rn).textContent = t('c.save');
+  $('[data-act=cancel]', rn).textContent = t('c.cancel');
+  inp.placeholder = t('c.nickPh');
+  inp.maxLength = (CTL.state && CTL.state.maxName) || 40;
+}
+function renderCtl() {
+  const s = CTL.state;
+  if (!s) return;
+  const [cls, text] = ctlHint(s);
+  $('#ctlStatus').className = 'ctl-status ' + cls;
+  $('#ctlStatusText').textContent = text;
+  const list = $('#ctlList'), vis = ctlVisible(s.rows), keep = new Set();
+  vis.forEach((r, i) => {
+    keep.add(r.id);
+    let el = CTL.rows.get(r.id);
+    if (!el) { el = ctlMakeRow(r.id); CTL.rows.set(r.id, el); }
+    ctlUpdateRow(el, r, s.busy);
+    if (list.children[i] !== el) list.insertBefore(el, list.children[i] || null);
+  });
+  for (const [id, el] of CTL.rows) if (!keep.has(id)) { el.remove(); CTL.rows.delete(id); if (CTL.renaming === id) CTL.renaming = null; }
+  $('#ctlEmpty').classList.toggle('hidden', vis.length > 0);
+  $('#ctlAuto').checked = s.auto;
+  $('#ctlRescan').disabled = s.busy;
+  if (s.logSeq !== CTL.logSeq) {
+    const pre = $('#ctlLog'), atEnd = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
+    pre.textContent = s.log.join('\n');
+    if (atEnd) pre.scrollTop = pre.scrollHeight;
+    CTL.logSeq = s.logSeq;
+  }
+}
+function renderCtlBadge() {
+  const b = $('#ctlBadge'), s = CTL.state;
+  if (!S.host || !s) { b.classList.add('hidden'); return; }
+  const conn = s.rows.filter(r => r.isSwitch && r.connected);
+  b.textContent = conn.length;
+  b.classList.toggle('hidden', !conn.length);
+  b.classList.toggle('low', conn.some(r => r.battery && r.battery.low && !r.battery.charging));
+}
+function onCtlState(s) {
+  CTL.state = s;
+  const seq = s.alert ? s.alert.seq : 0;
+  if (CTL.alertSeq === null) CTL.alertSeq = seq;          // don't replay warnings from before this window opened
+  else if (seq !== CTL.alertSeq) {
+    CTL.alertSeq = seq;
+    const a = s.alert;
+    toast(a.percent != null ? t('c.lowToast', { name: a.name, p: a.percent }) : t('c.lowToastNoPct', { name: a.name }),
+      { action: t('c.btn'), onAction: openCtl, ms: 10000 });
+  }
+  renderCtlBadge();
+  if (CTL.open) renderCtl();
+}
+async function ctlPoll() {
+  clearTimeout(CTL.timer);
+  if (!S.host) return;
+  try { onCtlState(await api('/api/ctl/state')); }
+  catch (e) {
+    if (CTL.open) { $('#ctlStatus').className = 'ctl-status bad'; $('#ctlStatusText').textContent = t('c.lost'); }
+  }
+  CTL.timer = setTimeout(ctlPoll, CTL.open || (CTL.state && CTL.state.busy) ? 1000 : 5000);
+}
+async function ctlCmd(action, params) {
+  if (!S.host) return;
+  const qs = params ? '?' + new URLSearchParams(params).toString() : '';
+  try { await api(`/api/ctl/${action}${qs}`, { method: 'POST' }); }
+  catch (e) {
+    const m = String(e && e.message);
+    toast(/ 409 /.test(m) ? t('c.busyToast') : / 404 /.test(m) ? t('c.goneToast') : t('c.failToast'));
+  }
+  ctlPoll();
+}
+function ctlSendPrefs(extra) {
+  if (!S.host) return;
+  const p = Object.assign({ lang: LANG }, extra || {});
+  api('/api/ctl/prefs?' + new URLSearchParams(p).toString(), { method: 'POST' }).then(ctlPoll).catch(() => {});
+}
+function openCtl() {
+  closeSettings(); closeGuide();
+  $('#ctl').classList.add('open'); body.classList.add('panel-open'); kickIdle();
+  CTL.open = true;
+  $('#ctlNoHost').classList.toggle('hidden', !!S.host);
+  $('#ctlMain').classList.toggle('hidden', !S.host);
+  if (S.host) { renderCtl(); ctlPoll(); }
+}
+function closeCtl() {
+  if (!$('#ctl').classList.contains('open')) return;
+  $('#ctl').classList.remove('open'); CTL.open = false; CTL.renaming = null;
+  if (!$('#settings').classList.contains('open') && !$('#guide').classList.contains('open')) body.classList.remove('panel-open');
+}
+function ctlSaveName(el) {
+  const id = el.dataset.id, nick = $('.ctl-rename input', el).value;
+  CTL.renaming = null;
+  ctlCmd('name', { id, nick });
+}
+function wireCtl() {
+  $('#ctlBtn').onclick = () => CTL.open ? closeCtl() : openCtl();
+  $('#ctlClose').onclick = closeCtl;
+  $('#ctlRescan').onclick = () => ctlCmd('rescan');
+  $('#ctlAuto').onchange = e => ctlSendPrefs({ auto: e.target.checked ? 1 : 0 });
+  const all = $('#ctlAll'); all.checked = store.get('ctlAll', false);
+  all.onchange = () => { store.set('ctlAll', all.checked); renderCtl(); };
+  $('#ctlList').addEventListener('click', e => {
+    const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+    const el = b.closest('.ctl-row'), id = el.dataset.id, row = CTL.state && CTL.state.rows.find(r => r.id === id);
+    const act = b.dataset.act;
+    if (act === 'connect') ctlCmd('connect', { id });
+    else if (act === 'forget') ctlCmd('forget', { id });
+    else if (act === 'rename') {
+      CTL.renaming = CTL.renaming === id ? null : id;
+      const inp = $('.ctl-rename input', el); inp.value = (row && row.nickname) || '';
+      renderCtl();
+      if (CTL.renaming) { inp.focus(); inp.select(); }
+    } else if (act === 'save') ctlSaveName(el);
+    else if (act === 'cancel') { CTL.renaming = null; renderCtl(); }
+  });
+  $('#ctlList').addEventListener('keydown', e => {
+    if (!e.target.matches('.ctl-rename input')) return;
+    if (e.key === 'Enter') { e.preventDefault(); ctlSaveName(e.target.closest('.ctl-row')); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); CTL.renaming = null; renderCtl(); }
+  });
+}
+
 /* ---------------- boot ---------------- */
 async function boot() {
   $$('[data-i18n]').forEach(el => { EN_STATIC[el.dataset.i18n] = el.innerHTML; });
@@ -1496,7 +1905,9 @@ async function boot() {
   if (S.host) {
     body.classList.add('has-host'); $('#folderBox').classList.remove('hidden');
     startHeartbeat(); renderVersion();
+    ctlSendPrefs(); ctlPoll();
   }
+  wireCtl();
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showError(new AppError('unsupported')); return; }
   // If permission was already granted, connect straight away.
   try {

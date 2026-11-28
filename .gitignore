@@ -1,14 +1,6 @@
-# Build output (build.sh writes the exe and html here)
-dist/
-
-# Go
-*.exe
-*.test
-*.out
-
-# OS / editor
+/target
+/dist
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-__pycache__/
