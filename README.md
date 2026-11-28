@@ -181,6 +181,9 @@ Download the newest file from the **[Releases page](https://github.com/TymonBite
 
 ---
 
-<sub>中文使用者：在程式右上角按「中文」即可切換到繁體中文，「?」按鈕內有完整的中文安裝指南。</sub>
+**中文使用者：** 在程式右上角按「中文」即可切換到繁體中文，「?」按鈕內有完整的中文安裝指南。
+
+<img src="docs/images/start-screen-zh.png" width="520" alt="DockCast 的繁體中文介面">
+
 
 <sub>Developers: see [DEVELOPERS.md](DEVELOPERS.md) for how DockCast works and how to build it.</sub>
