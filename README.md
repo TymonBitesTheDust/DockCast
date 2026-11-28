@@ -2,9 +2,17 @@
 
 **Play your Nintendo Switch, or show your Samsung phone or tablet, on your Windows PC.**
 
+<p align="center">
+  <a href="https://github.com/TymonBitesTheDust/DockCast/releases/latest"><img src="docs/images/download-button.svg" width="440" alt="Download DockCast (newest version)"></a>
+</p>
+<p align="center">
+  <a href="https://github.com/TymonBitesTheDust/DockCast/releases/latest"><img src="https://img.shields.io/github/v/release/TymonBitesTheDust/DockCast?label=newest%20version&color=34d6b0&style=flat-square" alt="Newest version"></a><br>
+  Click the button, then under <b>Assets</b> click the file ending in <b>.exe</b>
+</p>
+
 DockCast puts your device's picture and sound in a window on your computer. You can make it full screen, take screenshots and record videos. It's free, and you don't need to install anything.
 
-Version 1.2.0 · English and 繁體中文 (click **中文** at the top right of the app)
+English and 繁體中文 (click **中文** at the top right of the app)
 
 ![The DockCast start screen](docs/images/start-screen.png)
 
@@ -36,9 +44,9 @@ Get these together before you start. You only need to do this once.
 
 ### 1. Download DockCast
 
-Go to the **[Releases page](https://github.com/TymonBitesTheDust/DockCast/releases/latest)** and download **`DockCast-1.2.0.exe`**.
+Click **[Download DockCast](https://github.com/TymonBitesTheDust/DockCast/releases/latest)** (the big green button at the top of this page). On the page that opens, look under **Assets** and click the file ending in **.exe**, for example `DockCast-V1.2.0.exe`. It saves to your **Downloads** folder.
 
-> **Can't run programs on this computer** (for example a school or work PC)? Download **`DockCast-1.2.0.html`** instead and open it in Edge or Chrome. It does the same job, but it asks for permission each time you open it.
+> **Can't run programs on this computer** (for example a school or work PC)? Download the file ending in **.html** instead and open it in Edge or Chrome. It does the same job, but it asks for permission each time you open it.
 
 ### 2. Plug everything in
 
@@ -51,7 +59,7 @@ Your Switch dock / phone adapter  →  HDMI cable  →  capture card  →  USB p
 
 ### 3. Open DockCast
 
-Double-click `DockCast-1.2.0.exe`.
+Open your **Downloads** folder and double-click the DockCast file you just downloaded.
 
 If Windows shows a blue box saying **"Windows protected your PC"**, click **More info**, then **Run anyway**. Windows shows this for new apps from small developers. DockCast is open source, so anyone can check what it does.
 
@@ -130,7 +138,7 @@ Move your mouse to show the buttons. They hide again by themselves.
 If you're using the `.html` version, screenshots go to your **Downloads** folder, and Edge or Chrome asks where to save each recording.
 
 ### Which version do I have?
-The version number is at the top left, next to the DockCast name, and in **Settings → About**.
+The version number is at the top left, next to the DockCast name, and in **Settings → About**. If it's lower than the **newest version** badge at the top of this page, there's an update.
 
 ---
 
@@ -172,12 +180,12 @@ No. Your PC's HDMI port only sends a picture out. If you just want your Switch o
 
 - DockCast runs entirely on your computer. It doesn't send your picture, sound, screenshots or recordings anywhere, and you don't need an account.
 - It doesn't change anything on your Switch, phone or tablet.
-- There's nothing to install. To remove it, delete `DockCast-1.2.0.exe`. To also clear its saved settings, delete the `%LOCALAPPDATA%\DockCast` folder.
+- There's nothing to install. To remove it, delete the DockCast `.exe` file. To also clear its saved settings, delete the `%LOCALAPPDATA%\DockCast` folder.
 - It's open source, so you can read every line of the code in this repository.
 
 ## Updating
 
-Download the newest file from the **[Releases page](https://github.com/TymonBitesTheDust/DockCast/releases/latest)** and delete the old one. Your settings and permission are kept.
+Click **[Download DockCast](https://github.com/TymonBitesTheDust/DockCast/releases/latest)** at the top of this page, download the newest `.exe`, and delete the old one. Your settings and permission are kept.
 
 ---
 
