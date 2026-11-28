@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="80" viewBox="0 0 440 80" role="img" aria-label="Download DockCast, newest version, for Windows 10 and 11">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4be3be"/>
+      <stop offset="1" stop-color="#2cc9a3"/>
+    </linearGradient>
+  </defs>
+  <rect x="0" y="0" width="440" height="80" rx="18" fill="url(#g)"/>
+  <rect x="1" y="1" width="438" height="78" rx="17" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="2"/>
+  <circle cx="48" cy="40" r="22" fill="#06261e" fill-opacity=".12"/>
+  <g fill="none" stroke="#06261e" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M48 27v22M38.5 40.5L48 50l9.5-9.5M37 56h22"/>
+  </g>
+  <text x="86" y="37" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="24" font-weight="700" fill="#06261e">Download DockCast</text>
+  <text x="86" y="60" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" fill="#06261e" fill-opacity=".78">Newest version · Windows 10 &amp; 11 · Free</text>
+</svg>
