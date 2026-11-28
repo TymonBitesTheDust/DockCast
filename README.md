@@ -10,7 +10,7 @@
   Click the button, then under <b>Assets</b> click the file ending in <b>.exe</b>
 </p>
 
-DockCast puts your device's picture and sound in a window on your computer. You can make it full screen, take screenshots and record videos. It's free, and you don't need to install anything.
+DockCast puts your device's picture and sound in a window on your computer. You can make it full screen, take screenshots and record videos. It can also connect Joy-Con and Pro Controllers to your PC for PC games, and warn you when their battery is low. It's free, and you don't need to install anything.
 
 English and 繁體中文 (click **中文** at the top right of the app)
 
@@ -44,9 +44,9 @@ Get these together before you start. You only need to do this once.
 
 ### 1. Download DockCast
 
-Click **[Download DockCast](https://github.com/TymonBitesTheDust/DockCast/releases/latest)** (the big green button at the top of this page). On the page that opens, look under **Assets** and click the file ending in **.exe**, for example `DockCast-V1.2.0.exe`. It saves to your **Downloads** folder.
+Click **[Download DockCast](https://github.com/TymonBitesTheDust/DockCast/releases/latest)** (the big green button at the top of this page). On the page that opens, look under **Assets** and click the file ending in **.exe**, for example `DockCast-V1.3.0.exe`. It saves to your **Downloads** folder.
 
-> **Can't run programs on this computer** (for example a school or work PC)? Download the file ending in **.html** instead and open it in Edge or Chrome. It does the same job, but it asks for permission each time you open it.
+> **Can't run programs on this computer** (for example a school or work PC)? Download the file ending in **.html** instead and open it in Edge or Chrome. It shows your device in the same way, but it asks for permission each time you open it, and it can't connect controllers.
 
 ### 2. Plug everything in
 
@@ -113,6 +113,27 @@ Netflix and other video apps won't play while it's off.
 
 ---
 
+## Connect Switch controllers to your PC
+
+Want to play PC games with your Joy-Con or Pro Controller? DockCast connects them over Bluetooth. This needs the `.exe` and a PC with Bluetooth.
+
+1. Click **Controllers** at the top right of DockCast (or press **C**).
+2. Hold the small **SYNC** button on the controller until its lights run back and forth.
+   - Joy-Con: on the rail between SL and SR.
+   - Pro Controller: on top, next to the USB-C port.
+3. The controller appears in the list. Click **Connect** next to it.
+4. Optional: click **Nickname** to give it a name like "Red Joy-Con", so you can tell your controllers apart.
+
+![The Controllers panel in DockCast](docs/images/controllers.png)
+
+While a controller is connected, DockCast shows its battery. When it drops below about 10%, you get a Windows notification, even if DockCast is minimised.
+
+- **Using it on your Switch again:** a controller connects to one device at a time. On the Switch, open **Controllers → Change Grip/Order** and press the controller's SYNC button, or slide the Joy-Con onto the console.
+- **Auto-connect** connects any controller that enters pairing mode. Leave it off while you pair a controller back to your Switch, or your PC may grab it first.
+- **Used Switch Controller Connector before?** DockCast now does the same job, and your nicknames carry over.
+
+---
+
 ## Using DockCast
 
 Move your mouse to show the buttons. They hide again by themselves.
@@ -126,6 +147,7 @@ Move your mouse to show the buttons. They hide again by themselves.
 | Start / stop recording | the red dot | **R** |
 | See the picture quality | the bars button | **I** |
 | Open settings | the sliders icon (top right) | **D** |
+| Connect controllers | **Controllers** (top right) | **C** |
 | Open the setup guide | **?** (top right) | |
 | Switch to Chinese | **中文** (top right) | |
 | Close a panel or leave full screen | | **Esc** |
@@ -171,6 +193,9 @@ Plug the capture card into a blue USB port, straight into the PC. Very cheap car
 **Is there any delay?**
 A little, as with every capture card. It's fine for most games. For fast games where timing matters, plug a TV or monitor into your capture card's **HDMI OUT** port, play on that, and keep DockCast as the second screen.
 
+**A controller doesn't appear, or won't pair**
+Hold SYNC until the lights *run* back and forth, not just blink, then click Connect straight away. Move closer to the PC and check Bluetooth is on. If DockCast says it couldn't remove the old pairing, remove the controller in Windows **Settings → Bluetooth & devices** and try again.
+
 **Can I skip the capture card and plug my Switch straight into my PC's HDMI port?**
 No. Your PC's HDMI port only sends a picture out. If you just want your Switch on your monitor, plug the dock into one of the monitor's own HDMI ports instead.
 
@@ -179,7 +204,7 @@ No. Your PC's HDMI port only sends a picture out. If you just want your Switch o
 ## Is it safe?
 
 - DockCast runs entirely on your computer. It doesn't send your picture, sound, screenshots or recordings anywhere, and you don't need an account.
-- It doesn't change anything on your Switch, phone or tablet.
+- It doesn't change anything on your Switch, phone or tablet. Connecting a controller only adds it to Windows' Bluetooth list, the same as pairing it in Windows Settings.
 - There's nothing to install. To remove it, delete the DockCast `.exe` file. To also clear its saved settings, delete the `%LOCALAPPDATA%\DockCast` folder.
 - It's open source, so you can read every line of the code in this repository.
 

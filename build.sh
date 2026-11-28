@@ -1,17 +1,12 @@
 #!/bin/sh
-# Builds dist/DockCast-<version>.exe and dist/DockCast-<version>.html.
-# Needs Go 1.22+ and Python 3. Pillow is only needed if you delete tools/*.ico.
+# Builds dist/DockCast-V<version>.exe and dist/DockCast-V<version>.html.
+# Needs Rust with the x86_64-pc-windows-gnu target and MinGW (windres).
+# build.rs stops the build if Cargo.toml, res/dockcast.rc and web/index.html disagree on the version.
 set -e
 cd "$(dirname "$0")"
-V=$(sed -n 's/^[[:space:]]*version[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' main.go)
-H=$(sed -n "s/^const APP_VERSION = '\([^']*\)';.*/\1/p" web/index.html)
-if [ -z "$V" ] || [ "$V" != "$H" ]; then
-  echo "Version mismatch: main.go says '$V', web/index.html says '$H'. Update both." >&2
-  exit 1
-fi
-[ -f tools/dockcast.ico ] || python3 tools/make_icon.py web/icon.png tools/dockcast.ico
-python3 tools/make_syso.py --version "$V" tools/dockcast.ico tools/dockcast-256.ico rsrc_windows_amd64.syso
+V=$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -n 1)
+cargo build --release --target x86_64-pc-windows-gnu
 mkdir -p dist
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o "dist/DockCast-$V.exe" .
-cp web/index.html "dist/DockCast-$V.html"
-echo "Built DockCast $V: dist/DockCast-$V.exe, dist/DockCast-$V.html"
+cp target/x86_64-pc-windows-gnu/release/dockcast.exe "dist/DockCast-V$V.exe"
+cp web/index.html "dist/DockCast-V$V.html"
+echo "Built DockCast $V: dist/DockCast-V$V.exe, dist/DockCast-V$V.html"

@@ -1,50 +1,57 @@
 # DockCast for developers
 
-DockCast is a UVC capture-card viewer: a single HTML file, plus a small Go launcher that turns it into a Windows app. This page covers how it works and how to build it. The [README](README.md) is the user guide.
+DockCast is one Windows exe, written in Rust. It has two parts:
+
+- **The viewer:** a single HTML page (`web/index.html`) that shows a UVC capture card. It also runs on its own in a browser.
+- **Controllers:** Bluetooth pairing and battery reading for Nintendo Switch controllers. This is the engine from Switch Controller Connector, merged in for 1.3.0.
+
+The [README](README.md) is the user guide.
 
 ## Project layout
 
 | Path | What it is |
 |---|---|
-| `web/index.html` | The whole viewer: markup, CSS, JS and both languages. It runs standalone in a browser and is also embedded in the exe. |
-| `main.go` | The exe: local server, API, lifecycle. |
-| `platform_windows.go` | Windows bits: browser discovery, message boxes, known folders (Pictures/Videos), opening Explorer. |
-| `platform_other.go` | Stubs so the server builds and runs on Linux/macOS for testing. |
-| `rsrc_windows_amd64.syso` | Generated COFF resource holding the exe icon and Windows version info. It's picked up by the Go linker automatically. |
-| `tools/make_syso.py` | Writes the `.syso` file (icon + `VS_VERSIONINFO`). No external tools needed. |
-| `tools/make_icon.py` | Draws the icon (needs Pillow). It's only needed if you delete `tools/*.ico`. |
-| `build.sh` | Version check, then the build. |
+| `web/index.html` | The whole interface: markup, CSS, JS and both languages. The exe embeds it, and it also works standalone. |
+| `src/main.rs` | Entry point: options, single instance, starting the server, the browser window and the tray, and deciding when to exit. |
+| `src/server.rs` | Local API: page, screenshots, recordings, heartbeat and the `/api/ctl/*` controller routes. |
+| `src/http.rs` | A minimal HTTP/1.1 server on 127.0.0.1 (standard library only). |
+| `src/ctl.rs` | Controller state behind the Controllers panel: list, nicknames, auto-connect, battery and low-battery alerts. It's a port of Switch Controller Connector's window logic. |
+| `src/bt.rs`, `src/battery.rs`, `src/joycon.rs`, `src/names.rs` | Switch Controller Connector's engine, unchanged apart from moving the message types into `types.rs`. |
+| `src/types.rs` | Messages between the engine and the rest of the app (`DeviceRow`, `Event`, `Cmd`, `Tx`). |
+| `src/demo.rs` | Fake Bluetooth worker with sample controllers. Used on non-Windows builds and with `--features demo`, for testing. |
+| `src/tray.rs` | Notification-area icon (Windows): battery tooltip, low-battery warning, and Open/Quit menu. |
+| `src/platform.rs` | Windows-specific bits (finding Edge/Chrome, known folders, message boxes, focusing the window, RNG) and stand-ins for other platforms. |
+| `res/` | Icon, manifest and version resource (`dockcast.rc`). |
 
 ## Build
 
-Requires Go 1.22+ and Python 3. There are no third-party Go modules.
+Requires Rust and MinGW (for `windres`, which adds the icon, manifest and version info).
 
 ```sh
+rustup target add x86_64-pc-windows-gnu
 ./build.sh
-# → dist/DockCast-<version>.exe and dist/DockCast-<version>.html
+# → dist/DockCast-V<version>.exe and dist/DockCast-V<version>.html
 ```
 
-The version lives in two places: `version` in `main.go` and `APP_VERSION` in `web/index.html`. `build.sh` refuses to build if they differ. It also regenerates `rsrc_windows_amd64.syso` with the current version, so Windows shows it in Properties → Details.
+The version lives in three places: `version` in `Cargo.toml`, `res/dockcast.rc`, and `APP_VERSION` in `web/index.html`. `build.rs` refuses to build if they differ.
 
-To build by hand: `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-H=windowsgui -s -w" -o DockCast.exe .`
+To try the interface without Windows or Bluetooth, run `cargo run -- --no-browser` on Linux or macOS. It uses the fake controllers from `demo.rs`. Open the printed address in Chrome.
 
-## How the viewer works
+`cargo test` runs the unit tests: battery maths, nickname storage, query decoding and file-name cleaning.
 
-- **Device choice:** `enumerateDevices()` is scored by label. Capture-card names and USB vendor IDs (Elgato, AVerMedia, MacroSilicon, Magewell, Blackmagic) score up; webcams and virtual cameras score down. Audio is matched by `groupId`, then by label. An ordinary microphone is never picked automatically, to avoid feedback.
-- **Low latency:** video uses `resizeMode: 'none'` with ideal width, height and fps from the chosen preset. Audio has echo cancellation, noise suppression and AGC turned off, and plays through Web Audio with `latencyHint: 'interactive'`.
-- **Recording:** `MediaRecorder` prefers MP4 (H.264/AAC) and falls back to WebM. In the exe, chunks stream to disk through the local API, so length is unlimited. The standalone HTML uses the File System Access save picker, or memory plus a download.
-- **Extras:** auto-reconnect on `track.onended` and `devicechange`, a black-frame detector (32×18 luminance probe), the screen Wake Lock, and `localStorage` for settings.
-- **Languages:** English text is in the markup. Traditional Chinese is in `ZH_STATIC` (static blocks keyed by `data-i18n`) and `MSG.zh` (runtime strings).
+## How it works
 
-## How the exe works
+1. **Server.** It serves the embedded page on `127.0.0.1:47800`, trying 47800–47809 and then a random port. The fixed port keeps the page's origin, and therefore its camera permission, stable between launches.
+2. **Window.** It opens the page with `msedge --app=… --user-data-dir=%LOCALAPPDATA%\DockCast\browser`, falling back to Chrome, Brave, and finally the default browser.
+3. **Controllers.** The Bluetooth and battery workers start right away. The Controllers panel polls `/api/ctl/state` and sends commands.
+4. **Tray icon.** It shows each connected controller's battery and gives a Windows warning when one drops below about 10%.
+5. **Exit.** DockCast exits when its window closes: the page sends a goodbye beacon, and the exe also watches the browser process. While its own browser is still running, a page that goes quiet (for example minimised and throttled) doesn't close the app, so controller warnings keep working.
 
-1. Serves the embedded `index.html` on `127.0.0.1:47800`. It tries 47800–47809, then a random port. The fixed port keeps the page's origin, and therefore its camera permission, stable between launches.
-2. Opens it with `msedge --app=… --user-data-dir=%LOCALAPPDATA%\DockCast\browser`, falling back to Chrome, Brave, and finally the default browser.
-3. Exits when the window closes. The page sends a heartbeat and a `sendBeacon` goodbye; the exe also watches the browser process.
+A second launch finds the running instance through `%LOCALAPPDATA%\DockCast\session.json` and brings its window to the front.
 
-**Security:** the server only listens on loopback. Every API call needs a random per-launch token (in the page URL). Requests are rejected if the `Host` isn't `127.0.0.1` or `localhost` with the right port (which stops DNS rebinding), or if they carry a foreign `Origin`. File names are sanitised, and files are only written inside `Pictures\DockCast` and `Videos\DockCast`.
+**Security.** The server only listens on loopback. Every API call needs a random per-launch token from the page URL. Requests are rejected if the `Host` isn't `127.0.0.1` or `localhost` with the right port (DNS rebinding), or if they carry a foreign `Origin`. Saved files are limited to `Pictures\DockCast` and `Videos\DockCast`.
 
-**API** (token in `X-DockCast-Token`, or `?t=`):
+**API** (token in `X-DockCast-Token` or `?t=`):
 
 | Endpoint | What it does |
 |---|---|
@@ -53,11 +60,10 @@ To build by hand: `GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -l
 | `POST /api/save?name=…png` | Save a screenshot. |
 | `POST /api/rec/start?name=…` | Start a recording. Then `POST /api/rec/chunk?id=…` for each chunk and `POST /api/rec/stop?id=…` at the end. |
 | `POST /api/open?what=shots\|videos` | Open the folder in Explorer. |
+| `GET /api/ctl/state` | Controllers, battery, status line, auto-connect setting, latest low-battery alert and log. |
+| `POST /api/ctl/connect?id=…`, `/forget?id=…`, `/rescan`, `/name?id=…&nick=…` | Controller commands. They return `409` while another one is running. |
+| `POST /api/ctl/prefs?auto=0\|1&lang=en\|zh` | Auto-connect, plus the language for tray notifications. |
 
-**Flags:** `--reset` (clears the browser profile, including saved permissions), `--version`, `--no-browser` (server only, prints the URL), `--help`.
+**Flags:** `--reset` (clears the browser profile, including saved permissions), `--version`, `--no-browser`, `--help`.
 
-A second launch finds the running instance through `%LOCALAPPDATA%\DockCast\session.json` and opens another window on it.
-
-## Testing
-
-There's no automated test suite in the repo yet. During development the viewer was driven with Playwright in Chrome using `--use-fake-device-for-media-stream` and `--use-file-for-fake-video-capture=<file>.y4m` to simulate a capture card. For the exe's server, build for Linux and run `go run . --no-browser`.
+Nicknames are stored where Switch Controller Connector kept them (`%APPDATA%\SwitchControllerConnector\nicknames.tsv`), so they carry over.
